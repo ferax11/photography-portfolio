@@ -2,3 +2,10 @@
 dist/assets/images/
 dist/assets/optimized/
 dist\/
+
+# Panel interno de Ferax Studio: contiene la tarifa por hora y las horas de trabajo.
+# Quita estas líneas solo si quieres publicar el panel en el sitio.
+ferax-admin.html
+dist/admin.js
+dist/pricing-source.js
+COTIZADOR.md

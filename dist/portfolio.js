@@ -1,7 +1,7 @@
 const siteConfig = {
   whatsappNumber: "50379051536",
-  whatsappMessage: "Hola Fernando, quiero cotizar una sesión fotográfica.",
-  quoteFormUrl: "https://tally.so/r/eqMNNl",
+  whatsappMessage: "Hola Ferax Studio, quiero cotizar una sesión fotográfica.",
+  quoteFormUrl: "cotizador.html",
   email: "luisalfaro0110@gmail.com",
   socials: [
     { label: "Instagram", icon: "instagram", url: "https://www.instagram.com/ferax_sv/", external: true },
@@ -74,7 +74,7 @@ const categoryDetails = {
   Todo: {
     label: "Portafolio",
     title: "Aquí puedes ver un poco de mi trabajo de fotografía.",
-    text: "Una selección para escanear rápido mi forma de trabajar: color, composición, detalle y dirección visual para marcas, comida, producto, retrato, interiores y una mirada más personal.",
+    text: "Una selección para escanear rápido nuestra forma de trabajar: color, composición, detalle y dirección visual para marcas, comida, producto, retrato, interiores y una mirada más personal.",
     image: "dist/assets/portfolio/sobre-mi/fernando-alfaro/dsc07383.jpg",
     meta: "Fotografía comercial / El Salvador",
   },
@@ -116,7 +116,7 @@ const categoryDetails = {
   Inmobiliaria: {
     label: "Inmobiliaria",
     title: "Espacios claros para vender, rentar o reservar.",
-    text: "Fotografía para apartamentos, Airbnb, arquitectura e interiores. Muestro la amplitud, distribución, luz y detalles que hacen que un lugar se entienda mejor.",
+    text: "Fotografía para apartamentos, Airbnb, arquitectura e interiores. Mostramos la amplitud, distribución, luz y detalles que hacen que un lugar se entienda mejor.",
     image: "dist/assets/portfolio/inmobiliaria/urbanica/dsc01890-mejorado-nr.jpg",
     meta: "Urbanica / Airbnb / Interiores",
   },
@@ -145,6 +145,22 @@ const portfolioIntroHighlights = [
   },
 ];
 
+/* ---- Fotos configurables desde el panel interno (dist/site-media.js) ---- */
+const MEDIA = window.FERAX_MEDIA || {};
+if (MEDIA.covers) {
+  Object.entries(MEDIA.covers).forEach(([cat, img]) => {
+    if (img && categoryDetails[cat]) categoryDetails[cat].image = img;
+  });
+  portfolioIntroHighlights.forEach((item) => {
+    if (MEDIA.covers[item.category]) item.image = MEDIA.covers[item.category];
+  });
+}
+if (Array.isArray(MEDIA.aboutSlider) && MEDIA.aboutSlider.length) {
+  document.querySelectorAll(".editorial-slider img").forEach((img, i) => {
+    if (MEDIA.aboutSlider[i]) img.src = MEDIA.aboutSlider[i];
+  });
+}
+
 function categoryLabel(category) {
   return categoryLabels[category] || category;
 }
@@ -162,7 +178,7 @@ function optimizedPath(filePath) {
 function socialAnchor(social) {
   const target = social.external ? ' target="_blank" rel="noreferrer"' : "";
   return `
-    <a href="${social.url}"${target} aria-label="${social.label} de Fernando Alfaro">
+    <a href="${social.url}"${target} aria-label="${social.label} de Ferax Studio">
       <span class="social-icon" aria-hidden="true">${socialIcon(social.icon)}</span>
       <span>${social.label}</span>
     </a>
@@ -198,12 +214,12 @@ function renderPortfolioIntro() {
         </div>
         <span>${details.meta}</span>
       </div>
-      <div class="portfolio-intro-collage" aria-label="Muestra de fotografía de Fernando Alfaro">
+      <div class="portfolio-intro-collage" aria-label="Muestra de fotografía de Ferax Studio">
         ${portfolioIntroHighlights
           .map(
             (item, index) => `
               <a href="portfolio.html?category=${encodeURIComponent(item.category)}" data-intro-category="${item.category}" class="portfolio-intro-tile tile-${index + 1}">
-                <img src="${optimizedPath(item.image)}" alt="${item.label} de Fernando Alfaro" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" />
+                <img src="${optimizedPath(item.image)}" alt="${item.label} de Ferax Studio" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" />
                 <span>${item.label}</span>
               </a>
             `
@@ -217,7 +233,7 @@ function renderPortfolioIntro() {
 
   portfolioIntro.innerHTML = `
     <figure class="portfolio-intro-image">
-      <img src="${optimizedPath(details.image)}" alt="${details.label} de Fernando Alfaro" decoding="async" />
+      <img src="${optimizedPath(details.image)}" alt="${details.label} de Ferax Studio" decoding="async" />
     </figure>
     <div class="portfolio-intro-copy">
       <p class="small-label">${details.label}</p>
@@ -383,7 +399,7 @@ function setActiveCategory(category, options = {}) {
 function portfolioCardMarkup(item, className = "") {
   return `
     <a class="portfolio-card${className ? ` ${className}` : ""}" href="${optimizedPath(item.image)}" data-fancybox="portfolio" data-caption="${categoryLabel(item.category)}">
-      <img src="${optimizedPath(item.image)}" alt="${categoryLabel(item.category)} de Fernando Alfaro" loading="lazy" decoding="async" />
+      <img src="${optimizedPath(item.image)}" alt="${categoryLabel(item.category)} de Ferax Studio" loading="lazy" decoding="async" />
     </a>
   `;
 }
@@ -736,20 +752,37 @@ function setupContactLinks() {
 function setupServiceSliders() {
   serviceSliders.forEach((slider, sliderIndex) => {
     const image = slider.querySelector("img");
+    const chosen = MEDIA.home && MEDIA.home[slider.dataset.category];
+    if (chosen && chosen.length) slider.dataset.gallery = chosen.join("|");
     const gallery = shuffleItems(slider.dataset.gallery?.split("|").filter(Boolean) || []);
+    if (image && gallery.length === 1) image.src = gallery[0];
     if (!image || gallery.length < 2) return;
 
     let activeIndex = 0;
     image.src = gallery[activeIndex];
     let intervalId;
 
-    const showImage = (direction) => {
+    // Precarga la foto siguiente y cambia solo cuando está lista (sin saltos ni parpadeos)
+    const preload = (src) => new Promise((resolve) => {
+      const probe = new Image();
+      probe.onload = probe.onerror = () => resolve();
+      probe.src = src;
+      if (probe.decode) probe.decode().then(resolve, resolve);
+    });
+    let busy = false;
+    const showImage = async (direction) => {
+      if (busy) return;
+      busy = true;
       activeIndex = (activeIndex + direction + gallery.length) % gallery.length;
+      const next = gallery[activeIndex];
       image.style.opacity = "0";
-      window.setTimeout(() => {
-        image.src = gallery[activeIndex];
+      await Promise.all([preload(next), new Promise((r) => window.setTimeout(r, 240))]);
+      image.src = next;
+      window.requestAnimationFrame(() => {
         image.style.opacity = "1";
-      }, 140);
+        busy = false;
+        preload(gallery[(activeIndex + 1) % gallery.length]);
+      });
     };
 
     const restartAutoplay = () => {
@@ -767,7 +800,7 @@ function setupServiceSliders() {
       restartAutoplay();
     });
 
-    image.style.transition = "opacity 220ms ease, transform 700ms var(--ease)";
+    image.style.transition = "opacity 260ms ease, transform 700ms var(--ease)";
     restartAutoplay();
   });
 }

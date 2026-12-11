@@ -2666,3 +2666,166 @@ section {
     transform: none;
   }
 }
+
+/* ---------- Fotos del inicio: esquinas redondeadas ----------
+   Un solo radio para todas (se cambia desde el panel interno → Fotos).
+   El clip-path en el contenedor evita que Safari "cuadre" las esquinas
+   cuando la imagen se anima (zoom al pasar el mouse, fundido del slider). */
+:root {
+  --photo-radius: 22px;
+}
+
+.home-portrait,
+.home-hero .home-portrait,
+.editorial-image,
+.service-image,
+.service-list .service-row .service-image,
+.service-list .service-row:nth-of-type(odd) .service-image {
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--photo-radius);
+  -webkit-clip-path: inset(0 round var(--photo-radius));
+  clip-path: inset(0 round var(--photo-radius));
+}
+
+.home-portrait img,
+.home-hero .home-portrait img,
+.editorial-image img,
+.service-image img,
+.service-list .service-row .service-image img,
+.service-list .service-row:nth-of-type(odd) .service-image img {
+  border-radius: var(--photo-radius);
+  -webkit-clip-path: inset(0 round var(--photo-radius));
+  clip-path: inset(0 round var(--photo-radius));
+}
+
+/* La caja de la imagen se ajusta a la foto, así las esquinas redondeadas se ven también en fotos verticales */
+.service-image img,
+.service-list .service-row .service-image img,
+.service-list .service-row:nth-of-type(odd) .service-image img {
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* ===== Logo Ferax Studio ===== */
+.brand { display: inline-flex; align-items: center; gap: 0.7rem; line-height: 1; }
+.brand-logo { display: block; width: auto; height: 34px; }
+.brand-sub { color: #b97d00; font: 600 0.62rem/1 "Courier New", ui-monospace, monospace; letter-spacing: 0.42em; text-transform: uppercase; padding-top: 0.15rem; }
+@media (prefers-color-scheme: dark) { .brand-sub { color: #ffbb17; } }
+@media (max-width: 980px) { .brand-logo { height: 30px; } }
+@media (max-width: 340px) { .brand-sub { display: none; } }
+
+
+/* ===== Slider estable: la caja no cambia de tamaño al cambiar de foto (sin saltos), optimizado para móvil ===== */
+.service-image,
+.service-list .service-row .service-image,
+.service-list .service-row:nth-of-type(odd) .service-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: min(62vh, 34rem);
+  aspect-ratio: auto;
+  padding-inline: 0;
+}
+
+.service-image img,
+.service-list .service-row .service-image img,
+.service-list .service-row:nth-of-type(odd) .service-image img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+@media (max-width: 980px) {
+  .service-image,
+  .service-list .service-row .service-image,
+  .service-list .service-row:nth-of-type(odd) .service-image {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-width: min(30rem, 100%);
+    margin: 0.45rem auto 0;
+  }
+}
+
+/* ===== Estudio: marcas y equipo ===== */
+.studio-brands,
+.studio-gear {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 5vw, 5rem) 0;
+}
+.brands-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.brand-cell {
+  display: grid;
+  place-items: center;
+  min-height: clamp(6rem, 12vw, 8.5rem);
+  padding: 1.4rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg); /* base para que el fondo blanco de los logos se funda */
+  isolation: isolate;
+}
+.brand-cell img {
+  max-width: 72%;
+  max-height: 4.2rem;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply; /* el fondo blanco de un JPG desaparece */
+  opacity: 0.75;
+  transition: filter 0.4s ease, opacity 0.4s ease;
+}
+.brand-cell:hover img { filter: none; opacity: 1; }
+.brand-cell.is-light img,
+.brand-cell.is-light:hover img { filter: grayscale(1) invert(1); } /* logo blanco: se ve en negro */
+.brand-cell.is-light:hover img { opacity: 1; }
+@media (prefers-color-scheme: dark) {
+  .brand-cell img { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
+  .brand-cell:hover img { filter: grayscale(1) invert(1); }
+  .brand-cell.is-light img, .brand-cell.is-light:hover img { filter: grayscale(1); }
+}
+.brand-word {
+  color: var(--ink);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: clamp(0.8rem, 2vw, 1.4rem);
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.gear-card { margin: 0; }
+.gear-ph {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--photo-radius, 22px);
+  background: #ffffff; /* fondo blanco puro, también en modo oscuro */
+}
+.gear-ph img { width: 86%; height: 86%; object-fit: contain; transition: transform 0.8s cubic-bezier(0.25, 0.1, 0.25, 1); }
+.gear-card:hover .gear-ph img { transform: scale(1.04); }
+.gear-card figcaption { display: grid; gap: 0.2rem; padding: 0.9rem 0.2rem 0; }
+.gear-card strong { color: var(--ink); font-size: 1rem; font-weight: 650; }
+.gear-card span { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+@media (max-width: 640px) {
+  .brands-grid { grid-template-columns: repeat(2, 1fr); }
+  .gear-grid { grid-template-columns: repeat(2, 1fr); }
+}

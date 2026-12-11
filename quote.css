@@ -1,0 +1,34 @@
+/* FERAX STUDIO — Piezas compartidas del cotizador (el diseño del cotizador está en cotizador.css). */
+
+/* ---------- Contacto / inicio: bloque que lleva al cotizador ---------- */
+.contact-quote-cta {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 1440px;
+  margin: 0 auto;
+  border-top: 1px solid var(--line);
+  padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 5vw, 5rem);
+}
+
+.contact-quote-cta h2 {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.8rem, 3.2vw, 3rem);
+  font-weight: 650;
+  line-height: 1.08;
+}
+
+.contact-quote-cta p:not(.small-label) {
+  max-width: 34rem;
+  margin: 0;
+}
+
+/* Enlace al cotizador dentro de las preguntas frecuentes */
+.faq-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
