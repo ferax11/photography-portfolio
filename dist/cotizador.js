@@ -57,6 +57,8 @@
   let state = load() || fresh();
   // Imágenes de referencia: se guardan aparte (pesan más) y se envían junto con la cotización.
   let refs = loadRefs();
+  // Vista de solo lectura (desde el panel interno): cotizador.html#ver=FXQ1…
+  let viewOnly = false;
   function loadRefs() {
     try { return JSON.parse(sessionStorage.getItem(REFS_KEY) || "[]"); } catch (e) { return []; }
   }
@@ -612,7 +614,7 @@
     if (rec.w && rec.w.date) L.push(`Fecha deseada: ${rec.w.date}`);
     if (rec.w && rec.w.biz) L.push(`Negocio: ${rec.w.biz}`);
     if (rec.w && rec.w.prefer) L.push(`Prefiere recibir la cotización por: ${rec.w.prefer}`);
-    L.push(`Inversión total: ${money(calc.subtotal)} + IVA`);
+    L.push(`Inversión total: ${money(calc.subtotal)} USD + IVA`);
     if (rec.c.m) L.push(`Notas: ${rec.c.m}`);
     L.push("", `Ref: ${Q.encodeQuote(rec)}`);
     return L.join("\n");
@@ -666,12 +668,12 @@
     shellReady = false;
     app.innerHTML = `
       <div class="stage stage--result">
-        <div class="quote-actions no-print">
+        ${viewOnly ? `<div class="quote-actions no-print"><button type="button" class="q-btn primary" data-act="print">Descargar PDF</button></div>` : `<div class="quote-actions no-print">
           <a class="q-btn primary" href="${wa}" target="_blank" rel="noreferrer">Enviar por WhatsApp</a>
           <a class="q-btn ghost" href="${mail}">Enviar por correo</a>
           <button type="button" class="q-btn ghost" data-act="print">Descargar PDF</button>
           ${shareRefs ? '<button type="button" class="q-btn ghost" data-act="share-refs">Enviar mis referencias</button>' : ""}
-        </div>
+        </div>`}
         ${refs.length && !CFG.quoteWebhook ? `<p class="refs-note no-print">Subiste ${refs.length} ${refs.length === 1 ? "imagen" : "imágenes"} de referencia: ${shareRefs ? "usa “Enviar mis referencias” o adjúntalas" : "adjúntalas"} en el chat de WhatsApp después de enviar la cotización.</p>` : ""}
 
         <article class="paper" id="quoteDoc">
@@ -694,14 +696,15 @@
 
           <div class="paper-total">
             <p class="paper-total-label">Inversión total</p>
-            <p class="paper-total-num"><span class="amount" data-count="doc-total">${money(calc.subtotal)}</span><span class="plus"> + IVA</span></p>
-            <p class="paper-total-note">IVA (${Math.round(ivaRate * 100)}%): ${money(iva, true)} · Total con IVA: ${money(calc.subtotal + iva, true)}</p>
+            <p class="paper-total-num"><span class="amount" data-count="doc-total">${money(calc.subtotal)}</span><span class="plus"> USD + IVA</span></p>
+            <p class="paper-total-note">IVA (${Math.round(ivaRate * 100)}%): ${money(iva, true)} · Total con IVA: ${money(calc.subtotal + iva, true)} USD</p>
+            <p class="paper-total-note">Precios en dólares estadounidenses (USD).</p>
             ${calc.review ? '<p class="paper-flag">Este proyecto necesita una revisión más detallada, así que lo confirmamos contigo antes de cerrar el precio.</p>' : ""}
           </div>
           ${confirmNote()}
         </article>
 
-        <section class="review no-print" aria-label="Tus respuestas">
+        ${viewOnly ? "" : `<section class="review no-print" aria-label="Tus respuestas">
           <div class="review-head"><h3>Revisa tus respuestas</h3><p>¿Te equivocaste en algo? Cámbialo y el presupuesto se actualiza.</p></div>
           <ul>${steps().map((s, i) => `<li><div><strong>${esc(stepLabel(s))}</strong><span>${esc(summaryFor(s, rec))}</span></div>
             <button type="button" class="q-btn ghost sm" data-act="goto" data-step="${i}">Cambiar</button></li>`).join("")}</ul>
@@ -713,7 +716,7 @@
           <div class="quote-actions">
             <button type="button" class="q-btn ghost" data-act="restart">Hacer otra cotización</button>
           </div>
-        </section>
+        </section>`}
       </div>`;
     app.firstElementChild.classList.add("enter");
     if (window.FeraxAnim) window.FeraxAnim.scan(app, "r-");
@@ -1046,5 +1049,13 @@
     }
   }
 
-  render();
+  const verTok = (location.hash.match(/^#ver=(FXQ1\.[A-Za-z0-9_-]+)/) || [])[1];
+  const verRec = verTok ? Q.decodeQuote(verTok) : null;
+  if (verRec && verRec.a && verRec.c) {
+    viewOnly = true;
+    refs = [];
+    state.result = verRec;
+    document.title = "Cotización " + verRec.i + " · Ferax Studio";
+    renderResult();
+  } else render();
 })();
