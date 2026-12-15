@@ -22,7 +22,7 @@ window.FERAX_PRICING = {
   "rangeHighPct": 0.15,
   "reviewExtraPct": 0.15,
   "validityDays": 15,
-  "quoteWebhook": "",
+  "quoteWebhook": "https://script.google.com/macros/s/AKfycbwEkFeCNB9qq_P5xtDOPjy1hwG9ly7rQ5xQnxiTSFUd1MwN7Bj2Ex9Gs665Tp_pMB2JHw/exec",
   "includes": [
     "Planificación y dirección creativa de la sesión",
     "Montaje de iluminación profesional",

@@ -35,7 +35,7 @@ function out_(obj) {
 function decode_(token) {
   let b64 = token.replace(/^FXQ1\./, '');
   while (b64.length % 4) b64 += '=';
-  const json = Utilities.newBlob(Utilities.base64DecodeWeb(b64)).getDataAsString('UTF-8');
+  const json = Utilities.newBlob(Utilities.base64DecodeWebSafe(b64)).getDataAsString('UTF-8');
   return JSON.parse(json);
 }
 
