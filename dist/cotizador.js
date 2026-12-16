@@ -132,11 +132,22 @@
     };
   }
 
+  // Explicación corta de la técnica, justo donde se elige (con un ejemplo en movimiento).
+  const VIDEO_HOW = {
+    stopmotion: {
+      preview: "dist/assets/video/stop-motion/crepa-preview.mp4",
+      html: `<div class="vhow"><p class="vhow-t">¿Cómo se hace?</p>
+        <p>Movemos el producto unos milímetros, tomamos una foto y repetimos: son unas 12 fotos por cada segundo de video. Al unirlas, parece que el producto se arma, se sirve o se mueve solo.</p>
+        <p>Antes de la sesión definimos juntos qué se mueve, en qué orden y cómo termina.</p>
+        <a href="portfolio.html?category=StopMotion" target="_blank" rel="noopener">Ver ejemplos →</a></div>`,
+    },
+  };
+
   /* ---------- Piezas de interfaz ---------- */
   const sub = (o) => o.desc || o.short || "";
   function photoCard(type, name, value, o, checked, attrs, i) {
     return `<label class="opt" style="--i:${i}"><input type="${type}" name="${esc(name)}" value="${esc(value)}" ${checked ? "checked" : ""} ${attrs || ""}>
-      <span class="card"><span class="ph">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" decoding="async">` : ""}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}${CHECK}</span>
+      <span class="card"><span class="ph">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" decoding="async">` : ""}${o.preview ? `<video src="${esc(o.preview)}" poster="${esc(o.img || "")}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>` : ""}${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}${CHECK}</span>
       <span class="tx"><strong>${esc(o.label)}</strong>${sub(o) ? `<small>${esc(sub(o))}</small>` : ""}</span></span></label>`;
   }
   function tile(type, name, value, o, checked, attrs, i) {
@@ -239,7 +250,9 @@
               <label class="qfield qexact" data-f="vexact-${v.id}"><span>¿Otra cantidad? Escríbela</span>
               <input type="number" inputmode="numeric" min="1" max="99" step="1" data-k="vexact" data-vid="${v.id}" value="${ex ? esc(state.videoN[v.id] || "") : ""}" placeholder="Ej. 4"></label></div>`
             : "";
-          return `<div class="vcol" style="--i:${i + 1}">${photoCard("checkbox", "video", v.id, v, on, `data-k="video"`, 0)}${qtys}</div>`;
+          const more = VIDEO_HOW[v.id];
+          const card = photoCard("checkbox", "video", v.id, more ? Object.assign({}, v, { preview: more.preview }) : v, on, `data-k="video"`, 0);
+          return `<div class="vcol" style="--i:${i + 1}">${card}${qtys}${more ? more.html : ""}</div>`;
         }).join("");
         return {
           title: "¿Necesitas video también?",
@@ -556,6 +569,7 @@
       s: { low: calc.low, mid: calc.subtotal, high: calc.high },
       v: CFG.version || 1,
     };
+    if (prev && prev.cont) rec.cont = prev.cont; // ya había tocado "Quiero continuar"
     state.result = rec;
     state.editing = null;
     persist();
@@ -669,7 +683,8 @@
     app.innerHTML = `
       <div class="stage stage--result">
         ${viewOnly ? `<div class="quote-actions no-print"><button type="button" class="q-btn primary" data-act="print">Descargar PDF</button></div>` : `<div class="quote-actions no-print">
-          <a class="q-btn primary" href="${wa}" target="_blank" rel="noreferrer">Enviar por WhatsApp</a>
+          <span class="cont-top">${contTop(rec)}</span>
+          <a class="q-btn ghost" href="${wa}" target="_blank" rel="noreferrer">Enviar por WhatsApp</a>
           <a class="q-btn ghost" href="${mail}">Enviar por correo</a>
           <button type="button" class="q-btn ghost" data-act="print">Descargar PDF</button>
           ${shareRefs ? '<button type="button" class="q-btn ghost" data-act="share-refs">Enviar mis referencias</button>' : ""}
@@ -704,6 +719,8 @@
           ${confirmNote()}
         </article>
 
+        ${viewOnly ? "" : `<section class="go-on no-print" id="goOn" aria-live="polite">${contBox(rec, wa)}</section>`}
+
         ${viewOnly ? "" : `<section class="review no-print" aria-label="Tus respuestas">
           <div class="review-head"><h3>Revisa tus respuestas</h3><p>¿Te equivocaste en algo? Cámbialo y el presupuesto se actualiza.</p></div>
           <ul>${steps().map((s, i) => `<li><div><strong>${esc(stepLabel(s))}</strong><span>${esc(summaryFor(s, rec))}</span></div>
@@ -724,6 +741,49 @@
   }
 
   // Nota amarilla: confirmación por un administrador + a quién escribir. Se edita en el panel.
+  /* ---------- "Quiero continuar" ----------
+     Ver el precio ya deja la cotización en el panel de Ferax (como "curioso").
+     Este botón avisa que la persona quiere avanzar: pasa a "Quiere continuar" y le llega un correo a Ferax. */
+  function contTop(rec) {
+    return rec.cont
+      ? '<span class="q-btn primary is-done" aria-disabled="true">' + CHECK + 'Solicitud enviada</span>'
+      : '<button type="button" class="q-btn primary" data-act="continue">Quiero continuar</button>';
+  }
+  function contBox(rec, wa) {
+    const name = (rec.c.n || "").split(" ")[0];
+    if (rec.cont) {
+      return `<p class="go-on-eyebrow">Solicitud enviada</p>
+        <h3>¡Listo${name ? ", " + esc(name) : ""}! Ya tenemos tu solicitud.</h3>
+        <p>Te escribimos ${rec.w && rec.w.prefer === "Correo" ? "por correo" : "por WhatsApp"} en menos de 24 horas para confirmar fecha y detalles. Si quieres adelantarte, escríbenos ahora.</p>
+        <a class="q-btn ghost" href="${wa}" target="_blank" rel="noreferrer">Escribir por WhatsApp</a>`;
+    }
+    return `<p class="go-on-eyebrow">Siguiente paso</p>
+      <h3>¿Te gusta la propuesta?</h3>
+      <p>Toca <strong>Quiero continuar</strong> y te contactamos para agendar tu sesión. No pagas nada todavía.</p>
+      <button type="button" class="q-btn primary lg" data-act="continue">Quiero continuar</button>`;
+  }
+  function sendContinue() {
+    const rec = state.result; if (!rec || rec.cont || viewOnly) return;
+    rec.cont = Date.now();
+    persist();
+    const wa = `https://wa.me/${CFG.brand.whatsapp}?text=${encodeURIComponent(plainText(rec))}`;
+    if (CFG.quoteWebhook) {
+      const plain = Object.assign({}, rec); delete plain.cont;
+      try {
+        fetch(CFG.quoteWebhook, {
+          method: "POST", mode: "no-cors", keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ token: Q.encodeQuote(plain), text: plainText(rec), summary: summaryLine(rec), files: [], intent: "continuar" }),
+        }).catch(() => {});
+      } catch (e) { /* sin conexión: queda el WhatsApp */ }
+    } else {
+      window.open(wa, "_blank", "noopener");
+    }
+    const top = app.querySelector(".cont-top"); if (top) top.innerHTML = contTop(rec);
+    const box = app.querySelector("#goOn");
+    if (box) { box.innerHTML = contBox(rec, wa); box.classList.add("is-done"); box.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" }); }
+  }
+
   function confirmNote() {
     const c = CFG.confirm || {};
     if (!c.note && !c.phone && !c.email) return "";
@@ -994,6 +1054,7 @@
 
   function go(act, btn) {
     if (act === "print") { window.print(); return; }
+    if (act === "continue") { sendContinue(); return; }
     if (act === "mail") {
       const local = state.c.e.split("@")[0].trim();
       state.c.e = local + "@" + btn.dataset.d;

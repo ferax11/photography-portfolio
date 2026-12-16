@@ -1,7 +1,7 @@
 /* Generado por el panel interno (Fotos). Puedes editarlo a mano, pero el panel lo reescribe. */
 window.FERAX_MEDIA = {
-  "radius": 22,
-  "hero": "dist/assets/portfolio/retrato/retratos/retrato-fernando.jpg",
+  "radius": 20,
+  "hero": "dist/assets/portfolio/sobre-mi/subidas/ferax yo-3735.jpg",
   "aboutSlider": [
     "dist/assets/portfolio/sobre-mi/fernando-alfaro/dsc07396.jpg",
     "dist/assets/portfolio/sobre-mi/fernando-alfaro/dsc07383.jpg"

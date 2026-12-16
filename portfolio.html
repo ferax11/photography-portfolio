@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#fff3ea" />
   <script src="dist/site-media.js?v=20261211a"></script>
   <link rel="stylesheet" href="dist/output.css" />
-  <link rel="stylesheet" href="styles.css?v=20261215b" />
+  <link rel="stylesheet" href="styles.css?v=20261215f" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" />
   <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
 </head>
@@ -40,6 +40,7 @@
 
   <main>
     <section id="portfolioIntro" class="portfolio-intro"></section>
+    <section id="styleGuide" class="style-guide" aria-label="Diferencia entre fotografía e-commerce, lifestyle y still" hidden></section>
 
     <section class="portfolio-section">
       <div class="portfolio-toolbar">
@@ -55,6 +56,7 @@
       <p id="galleryCount" class="gallery-count"></p>
       <div id="portfolioGrid" class="portfolio-grid"></div>
       <div class="load-more-wrap">
+        <span class="load-spinner" role="status" aria-label="Cargando más fotos"></span>
         <button id="loadMoreButton" class="outline-button" type="button">Ver más</button>
       </div>
     </section>
@@ -67,8 +69,9 @@
 
   <script src="dist/fade_in.js"></script>
   <script src="dist/bounce.js?v=20261214a"></script>
-  <script src="dist/data.js?v=20260527f"></script>
-  <script src="dist/portfolio.js?v=20260527m"></script>
+  <script src="dist/data.js?v=20261215a"></script>
+  <script src="dist/videos.js?v=20261215a"></script>
+  <script src="dist/portfolio.js?v=20261215b"></script>
 </body>
 
 </html>

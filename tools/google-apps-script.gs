@@ -15,8 +15,9 @@ const ADMIN_KEY = 'CAMBIA-ESTA-CLAVE';
 // Si el script no está dentro de la hoja, pon aquí el ID de la hoja (está en su URL, entre /d/ y /edit).
 const SHEET_ID = '';
 
-const HEADERS = ['Recibida', 'Cotización', 'Nombre', 'Marca o negocio', 'Instagram / web', 'WhatsApp', 'Correo', 'Servicios', 'Inversión (sin IVA)', 'Google Maps', 'Referencias', 'Notas del cliente', 'Código'];
-const TOKEN_COL = HEADERS.length; // la última columna guarda el código completo
+const HEADERS = ['Recibida', 'Cotización', 'Nombre', 'Marca o negocio', 'Instagram / web', 'WhatsApp', 'Correo', 'Servicios', 'Inversión (sin IVA)', 'Google Maps', 'Referencias', 'Notas del cliente', 'Código', 'Quiere continuar'];
+const TOKEN_COL = HEADERS.indexOf('Código') + 1; // el código completo de la cotización
+const CONT_COL = HEADERS.indexOf('Quiere continuar') + 1; // cuándo tocó "Quiero continuar" (vacío = solo vio el precio)
 const REFS_COL = HEADERS.indexOf('Referencias') + 1;
 // Carpeta de Google Drive donde se guardan las imágenes de referencia que suben los clientes.
 const REFS_FOLDER = 'Ferax Studio · Referencias de cotizaciones';
@@ -31,6 +32,9 @@ function sheet_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+  } else if (!sh.getRange(1, CONT_COL).getValue()) {
+    // Hojas creadas antes de esta columna: se agrega su título.
+    sh.getRange(1, CONT_COL).setValue(HEADERS[CONT_COL - 1]).setFontWeight('bold');
   }
   return sh;
 }
@@ -53,6 +57,7 @@ function doPost(e) {
     const body = JSON.parse(e.postData.contents);
     if (body.action) return admin_(body);
     const token = String(body.token || '');
+    const wantsMore = body.intent === 'continuar'; // tocó "Quiero continuar" en su cotización
     if (!/^FXQ1\.[A-Za-z0-9_-]{20,20000}$/.test(token)) return out_({ ok: false, error: 'formato' });
 
     const rec = decode_(token);
@@ -77,10 +82,15 @@ function doPost(e) {
     ];
     if (at >= 0) sh.getRange(at + 2, 1, 1, row.length).setValues([row]);
     else sh.appendRow(row);
+    const rowN = at >= 0 ? at + 2 : sh.getLastRow();
+    const firstAsk = wantsMore && !sh.getRange(rowN, CONT_COL).getValue();
+    if (firstAsk) sh.getRange(rowN, CONT_COL).setValue(new Date());
     lock.releaseLock();
-    // Aviso por correo solo cuando la cotización es nueva (no cuando el cliente la corrige).
-    if (at < 0) { try { notify_(rec, body.summary); } catch (x) { console.log(x); } }
-    return out_({ ok: true, actualizada: at >= 0, imagenes: saved.length });
+    // Avisos por correo: uno cuando alguien ve su precio por primera vez y otro la primera vez que toca "Quiero continuar".
+    // Si el cliente solo corrige su cotización, no llega otro correo.
+    if (firstAsk) { try { notify_(rec, body.summary, 'continuar'); } catch (x) { console.log(x); } }
+    else if (at < 0 && !wantsMore) { try { notify_(rec, body.summary); } catch (x) { console.log(x); } }
+    return out_({ ok: true, actualizada: at >= 0, continuar: wantsMore, imagenes: saved.length });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   } finally {
@@ -115,15 +125,18 @@ function unique_(list) {
   });
 }
 
-// Te avisa por correo de cada cotización nueva. Va a la cuenta dueña del script,
-// o al correo que pongas en el panel (Ajustes → Avisos).
-function notify_(rec, summary) {
+// Te avisa por correo. Va a la cuenta dueña del script, o al correo que pongas en el panel (Ajustes → Avisos).
+// kind 'continuar': la persona tocó "Quiero continuar". Si no, solo completó el cotizador y vio su precio.
+function notify_(rec, summary, kind) {
   let to = Session.getEffectiveUser().getEmail();
   try { const db = readDb_(); if (db && db.settings && db.settings.notifyEmail) to = db.settings.notifyEmail; } catch (x) { console.log(x); }
   if (!to) return;
   const c = rec.c || {};
+  const more = kind === 'continuar';
+  const phone = String(c.p || '').replace(/\D/g, '');
   const lines = [
-    'Llegó una cotización nueva desde tu sitio.', '',
+    more ? (c.n || 'Un cliente') + ' tocó "Quiero continuar" en su cotización. Escríbele pronto para agendar.'
+      : 'Alguien completó el cotizador de tu sitio y vio su precio. Todavía no te ha escrito.', '',
     'Cotización: ' + rec.i,
     'Cliente: ' + (c.n || '') + (c.b ? ' (' + c.b + ')' : ''),
     c.p ? 'WhatsApp: ' + c.p : null,
@@ -132,9 +145,11 @@ function notify_(rec, summary) {
     summary ? 'Servicios: ' + summary : null,
     rec.s ? 'Inversión: $' + rec.s.mid + ' USD + IVA' : null,
     c.m ? 'Notas: ' + c.m : null,
-    '', 'Revísala en tu panel interno (Cotizaciones → Pendientes).',
+    more && phone ? 'Escríbele por WhatsApp: https://wa.me/' + (phone.length === 8 ? '503' + phone : phone) : null,
+    '', 'Revísala en tu panel interno (Cotizaciones → ' + (more ? 'Quieren continuar' : 'Curiosos') + ').',
   ].filter(function (x) { return x !== null; });
-  MailApp.sendEmail(to, 'Nueva cotización: ' + (c.n || rec.i) + (rec.s ? ' · $' + rec.s.mid : ''), lines.join('\n'));
+  const subject = (more ? 'Quiere continuar: ' : 'Nueva cotización (vio el precio): ') + (c.n || rec.i) + (rec.s ? ' · $' + rec.s.mid : '');
+  MailApp.sendEmail(to, subject, lines.join('\n'));
 }
 
 // Acciones del panel interno (requieren la clave): guardar finanzas y subir o borrar archivos.
@@ -387,9 +402,11 @@ function ttAuthUrl_(clientKey, clientSecret, redirect) {
   return { ok: true, url: url };
 }
 
-// TikTok regresa aquí (a la dirección del script) después de que autorizas.
+// TikTok regresa a tiktok.html del sitio, que manda aquí el código (json=1).
+// También funciona si TikTok regresa directo a la dirección del script.
 function ttCallback_(e) {
   const page = function (title, msg) {
+    if (e.parameter.json) return out_({ ok: title === 'TikTok conectado', title: title, message: msg });
     return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font:16px -apple-system,Helvetica,Arial,sans-serif;max-width:30rem;margin:15vh auto;padding:0 1.5rem;color:#111"><h1 style="font-size:1.6rem">' + title + '</h1><p style="color:#555;line-height:1.5">' + msg + '</p></div>').setTitle('Ferax · TikTok');
   };
   const p = igProps_();
@@ -511,6 +528,7 @@ function doGet(e) {
   return out_({
     ok: true,
     tokens: rows.map(function (r) { return r[TOKEN_COL - 1]; }).filter(String),
+    continued: rows.filter(function (r) { return r[CONT_COL - 1]; }).map(function (r) { return { id: String(r[1]), at: new Date(r[CONT_COL - 1]).getTime() }; }),
     files: rows.map(function (r) { return { id: String(r[1]), n: driveIds(r[REFS_COL - 1]).length }; }),
   });
 }

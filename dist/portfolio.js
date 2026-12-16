@@ -35,12 +35,17 @@ const quoteStripLink = document.querySelector("#quoteStripLink");
 const homeWhatsappLink = document.querySelector("#homeWhatsappLink");
 const heroQuoteLink = document.querySelector("#heroQuoteLink");
 const portfolioIntro = document.querySelector("#portfolioIntro");
+const styleGuide = document.querySelector("#styleGuide");
+const loadMoreWrap = document.querySelector(".load-more-wrap");
 const serviceSliders = document.querySelectorAll(".service-image[data-gallery]");
 
 const PAGE_SIZE = 12;
 const IMAGE_SIZE_KEY = "portfolioImageSize";
 const params = new URLSearchParams(window.location.search);
-const categories = ["Todo", ...Object.keys(categoryFolders)];
+// Videos (dist/videos.js): van en sus propias pestañas, después de las de fotos.
+const videoFolders = typeof categoryVideos !== "undefined" ? categoryVideos : {};
+const VIDEO_CATEGORIES = Object.keys(videoFolders);
+const categories = ["Todo", ...Object.keys(categoryFolders), ...VIDEO_CATEGORIES];
 let activeCategory = params.get("category") || "Todo";
 if (!categories.includes(activeCategory)) activeCategory = "Todo";
 let visibleCount = PAGE_SIZE;
@@ -56,16 +61,24 @@ const categoryLabels = {
   Gastronomica: "Gastronomía",
   Bebidas: "Bebidas",
   Producto: "Producto",
-  Retrato: "Retrato",
+  Ecommerce: "E-commerce",
+  Lifestyle: "Lifestyle",
+  Still: "Still",
+  Retrato: "Retratos y eventos",
   MiradaPersonal: "Mirada personal",
   Inmobiliaria: "Inmobiliaria",
+  StopMotion: "Stop motion",
+  Video: "Video",
 };
 
 const categoryDescriptions = {
   Gastronomica: "Fotografía de alimentos, bebidas y experiencia de consumo.",
   Bebidas: "Fotografía de cócteles, bebidas y producto gastronómico.",
   Producto: "Imágenes para catálogo, campañas, redes sociales y marca.",
-  Retrato: "Retratos limpios con dirección, carácter y presencia.",
+  Ecommerce: "El producto solo, sobre fondo blanco: para tiendas en línea, apps y catálogos.",
+  Lifestyle: "El producto en la vida real, con personas o en su espacio: para redes y campañas.",
+  Still: "Escenas armadas con props, color y luz alrededor del producto: para campañas y portadas.",
+  Retrato: "Retratos, parejas y bodas con dirección, emoción y presencia.",
   MiradaPersonal: "Fotos hechas por curiosidad, fuera del trabajo y a mi manera.",
   Inmobiliaria: "Espacios, interiores y arquitectura listos para vender o reservar.",
 };
@@ -97,14 +110,35 @@ const categoryDetails = {
     title: "Detalle, color y precisión para marcas.",
     text: "Fotos de producto para presentar piezas con limpieza visual: catálogos, campañas, lanzamientos, redes sociales y contenido comercial con una estética cuidada.",
     image: "dist/assets/portfolio/producto/Varias/DSC05100-Mejorado-NR 2.jpg",
-    meta: "Producto variado / E-commerce / Brilla Gifts",
+    meta: "Producto variado / ONE / Flores",
+  },
+  Ecommerce: {
+    label: "E-commerce",
+    title: "El producto solo, sobre fondo blanco.",
+    text: "<b>Qué es:</b> fotos limpias del producto sobre blanco puro, sin distracciones y con la misma luz y ángulo para toda la línea. <b>Para qué sirve:</b> tiendas en línea, Shopify o Amazon, apps de delivery, catálogos y fichas de producto, donde el cliente necesita ver exactamente lo que compra.",
+    image: "dist/assets/portfolio/ecommerce/viva-fresh/viva-fresh-1.jpg",
+    meta: "T27 Agendas / Viva Fresh / Brilla Gifts",
+  },
+  Lifestyle: {
+    label: "Lifestyle",
+    title: "El producto en la vida real.",
+    text: "<b>Qué es:</b> el producto en un entorno de verdad, con personas, manos o un espacio real: una mesa servida, una barra, alguien usándolo o regalándolo. <b>Para qué sirve:</b> redes sociales, menús, campañas y publicidad. Ayuda a que la gente se imagine usándolo y conecta con la emoción de la marca.",
+    image: "dist/assets/portfolio/lifestyle/variado/brilla-navidad-3401.jpg",
+    meta: "Kreef / La Pampa / La Rueda / Brilla Gifts",
+  },
+  Still: {
+    label: "Still",
+    title: "Una escena armada alrededor del producto.",
+    text: "<b>Qué es:</b> también se le llama still life o bodegón. Armamos una composición a propósito, sin personas: fondos de color, superficies, props y luz pensados para el producto. <b>Para qué sirve:</b> campañas de temporada, portadas, banners y publicaciones donde la marca quiere verse cuidada y con estilo propio.",
+    image: "dist/assets/portfolio/still/brilla-navidad/brilla-navidad-3388.jpg",
+    meta: "Brilla Gifts / Navidad / Día de las madres",
   },
   Retrato: {
-    label: "Retrato",
-    title: "Retratos que transmiten presencia y confianza.",
-    text: "Dirección sencilla, luz limpia y composición cuidada para retratos profesionales, editoriales o personales. La idea es que la persona se vea natural, clara y segura.",
+    label: "Retratos y eventos",
+    title: "Retratos y momentos que transmiten presencia.",
+    text: "Dirección sencilla, luz limpia y composición cuidada para retratos profesionales, parejas, bodas y eventos. La idea es que la persona se vea natural, clara y segura, y que cada momento importante quede contado.",
     image: "dist/assets/portfolio/retrato/retratos/retratos-996.jpg",
-    meta: "Retrato profesional / Marca personal",
+    meta: "Retrato profesional / Parejas / Bodas",
   },
   MiradaPersonal: {
     label: "Mirada personal",
@@ -120,7 +154,47 @@ const categoryDetails = {
     image: "dist/assets/portfolio/inmobiliaria/urbanica/dsc01890-mejorado-nr.jpg",
     meta: "Urbanica / Airbnb / Interiores",
   },
+  StopMotion: {
+    label: "Stop motion",
+    title: "Productos que se mueven solos.",
+    text: "El stop motion es una animación cuadro por cuadro: tomamos decenas de fotos moviendo el producto un poquito entre cada una y, al unirlas, parece que se arma, se sirve o se mueve solo. Funciona muy bien para lanzamientos, reels y anuncios cortos que detienen el scroll.",
+    image: "dist/assets/video/stop-motion/crepa.jpg",
+    meta: "Animación cuadro por cuadro / Reels",
+  },
+  Video: {
+    label: "Video",
+    title: "Video para contar tu marca.",
+    text: "Video profesional con cámara: piezas corporativas, entrevistas, reels y contenido para redes. Se puede grabar en la misma sesión que las fotos.",
+    image: "dist/assets/video/corporativo/xplori.jpg",
+    meta: "Xplori / Video corporativo",
+  },
 };
+
+// Guía para no confundir los tres estilos de fotografía de producto.
+const STYLE_GUIDE = [
+  {
+    category: "Ecommerce",
+    name: "E-commerce",
+    image: "dist/assets/portfolio/ecommerce/viva-fresh/viva-fresh-1.jpg",
+    what: "El producto solo, sobre fondo blanco puro.",
+    use: "Tienda en línea, apps de delivery, catálogos y fichas de producto.",
+  },
+  {
+    category: "Lifestyle",
+    name: "Lifestyle",
+    image: "dist/assets/portfolio/lifestyle/variado/brilla-navidad-3401.jpg",
+    what: "El producto en la vida real: con personas, manos o en su espacio.",
+    use: "Redes sociales, menús, campañas y publicidad que conecta.",
+  },
+  {
+    category: "Still",
+    name: "Still",
+    image: "dist/assets/portfolio/still/brilla-navidad/brilla-navidad-3388.jpg",
+    what: "Una escena armada sin personas: props, color, superficies y luz.",
+    use: "Campañas de temporada, portadas, banners y piezas de marca.",
+  },
+];
+const STYLE_GUIDE_ON = ["Todo", "Producto", "Ecommerce", "Lifestyle", "Still"];
 
 const portfolioIntroHighlights = [
   {
@@ -196,7 +270,37 @@ function socialIcon(name) {
   return icons[name] || icons.instagram;
 }
 
+function renderStyleGuide() {
+  if (!styleGuide) return;
+  if (!STYLE_GUIDE_ON.includes(activeCategory)) {
+    styleGuide.hidden = true;
+    styleGuide.innerHTML = "";
+    return;
+  }
+  styleGuide.hidden = false;
+  styleGuide.innerHTML = `
+    <div class="style-guide-head">
+      <p class="small-label">Fotografía de producto</p>
+      <h2>¿E-commerce, lifestyle o still?</h2>
+      <p>Son tres formas de fotografiar un producto. Cada una sirve para algo distinto; aquí ves la diferencia con un ejemplo real.</p>
+    </div>
+    <div class="style-guide-grid">
+      ${STYLE_GUIDE.map((s) => `
+        <button type="button" class="style-card${activeCategory === s.category ? " is-active" : ""}" data-guide-category="${s.category}" aria-pressed="${activeCategory === s.category}">
+          <span class="style-card-img"><img src="${s.image}" alt="Ejemplo de fotografía ${s.name}" loading="lazy" decoding="async" /></span>
+          <span class="style-card-body">
+            <strong>${s.name}</strong>
+            <span><b>Qué es:</b> ${s.what}</span>
+            <span><b>Sirve para:</b> ${s.use}</span>
+            <em>${activeCategory === s.category ? "Viendo ejemplos" : "Ver ejemplos →"}</em>
+          </span>
+        </button>`).join("")}
+    </div>
+  `;
+}
+
 function renderPortfolioIntro() {
+  renderStyleGuide();
   if (!portfolioIntro) return;
 
   const details = categoryDetails[activeCategory] || categoryDetails.Todo;
@@ -253,7 +357,11 @@ function getAllItems() {
       title: categoryLabel(category),
     }))
   );
-  return items.map((item, index) => ({ ...item, sortKey: (index * 37) % (items.length + 1) }));
+  const photos = items.map((item, index) => ({ ...item, sortKey: (index * 37) % (items.length + 1) }));
+  const videos = Object.entries(videoFolders).flatMap(([category, list]) =>
+    list.map((v, index) => ({ category, image: v.poster, video: v.video, title: v.title || categoryLabel(category), sortKey: index }))
+  );
+  return [...photos, ...videos];
 }
 
 function shuffleItems(items) {
@@ -297,9 +405,11 @@ function mixItemsByProject(items) {
 }
 
 function getFilteredItems() {
+  // "Todo" muestra solo fotos; los videos tienen sus pestañas.
   const filtered = getAllItems().filter((item) => {
-    return activeCategory === "Todo" || item.category === activeCategory;
+    return activeCategory === "Todo" ? !item.video : item.category === activeCategory;
   });
+  if (VIDEO_CATEGORIES.includes(activeCategory)) return filtered;
   if (activeCategory === "Todo") {
     return filtered.sort((a, b) => a.sortKey - b.sortKey);
   }
@@ -397,6 +507,18 @@ function setActiveCategory(category, options = {}) {
 }
 
 function portfolioCardMarkup(item, className = "") {
+  if (item.video) {
+    // Stop motion: se reproduce solo, en silencio, cuando la tarjeta está a la vista. Video con sonido: portada y botón de play.
+    const inline = item.category === "StopMotion";
+    return `
+    <a class="portfolio-card is-video${className ? ` ${className}` : ""}" href="${item.video}" data-fancybox="portfolio" data-type="html5video" data-caption="${item.title}">
+      <img src="${item.image}" alt="${item.title} · ${categoryLabel(item.category)} de Ferax Studio" loading="lazy" decoding="async" />
+      ${inline ? `<video muted loop playsinline preload="none" poster="${item.image}" data-src="${item.video}" aria-hidden="true"></video>` : ""}
+      <span class="video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      <span class="video-title">${item.title}</span>
+    </a>
+  `;
+  }
   return `
     <a class="portfolio-card${className ? ` ${className}` : ""}" href="${optimizedPath(item.image)}" data-fancybox="portfolio" data-caption="${categoryLabel(item.category)}">
       <img src="${optimizedPath(item.image)}" alt="${categoryLabel(item.category)} de Ferax Studio" loading="lazy" decoding="async" />
@@ -423,12 +545,15 @@ function preloadNextPortfolioPage(items = getFilteredItems()) {
 
 function updateGalleryMeta(visibleItemsCount, totalItemsCount) {
   if (galleryCount) {
-    galleryCount.textContent = totalItemsCount === 0 ? "Próximamente" : `Mostrando ${visibleItemsCount} de ${totalItemsCount} fotos`;
+    const noun = VIDEO_CATEGORIES.includes(activeCategory) ? (totalItemsCount === 1 ? "video" : "videos") : "fotos";
+    galleryCount.textContent = totalItemsCount === 0 ? "Próximamente" : `Mostrando ${visibleItemsCount} de ${totalItemsCount} ${noun}`;
   }
 
+  const hasMore = visibleItemsCount < totalItemsCount;
   if (loadMoreButton) {
-    loadMoreButton.hidden = visibleItemsCount >= totalItemsCount;
+    loadMoreButton.hidden = !hasMore || autoLoad;
   }
+  loadMoreWrap?.classList.toggle("has-more", hasMore);
 }
 
 function getMasonryGap(batch) {
@@ -547,8 +672,28 @@ function renderPortfolio({ animateItems = false } = {}) {
 
   if (window.Fancybox) Fancybox.bind("[data-fancybox='portfolio']", {});
   grid.querySelectorAll(".portfolio-card").forEach(setupMasonryImageLoad);
+  watchInlineVideos(grid);
   requestAnimationFrame(() => layoutMasonry({ reset: true }));
   window.setTimeout(() => preloadNextPortfolioPage(items), 250);
+  window.setTimeout(maybeLoadMore, 900);
+}
+
+// Los videos de stop motion cargan y se reproducen solo cuando se ven en pantalla.
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const videoObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    const video = entry.target;
+    if (entry.isIntersecting) {
+      if (!video.src) video.src = video.dataset.src;
+      if (!reduceMotion) video.play().then(() => video.classList.add("is-playing")).catch(() => {});
+    } else if (!video.paused) {
+      video.pause();
+    }
+  });
+}, { threshold: 0.35 }) : null;
+function watchInlineVideos(root) {
+  if (!videoObserver) return;
+  root.querySelectorAll("video[data-src]").forEach((video) => videoObserver.observe(video));
 }
 
 function setupMasonryResize() {
@@ -615,10 +760,25 @@ function renderFilters() {
   syncFilterState();
 }
 
+// Carga automática: al acercarse al final de la galería se agregan más fotos, sin tocar ningún botón.
+// El botón "Ver más" queda solo para navegadores sin IntersectionObserver.
+const autoLoad = "IntersectionObserver" in window;
+let loadObserver = null;
+function maybeLoadMore() {
+  if (!autoLoad || !loadMoreWrap || isLoadingMore || !loadMoreWrap.classList.contains("has-more")) return;
+  const rect = loadMoreWrap.getBoundingClientRect();
+  if (rect.top < window.innerHeight + 900) loadNextPage();
+}
 function setupLoadMore() {
   loadMoreButton?.addEventListener("click", () => {
     loadNextPage();
   });
+  if (!autoLoad || !loadMoreWrap) return;
+  if (loadMoreButton) loadMoreButton.hidden = true;
+  loadObserver = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) maybeLoadMore();
+  }, { rootMargin: "0px 0px 900px 0px" });
+  loadObserver.observe(loadMoreWrap);
 }
 
 function loadNextPage() {
@@ -648,15 +808,32 @@ function loadNextPage() {
     });
     newCards.forEach(setupMasonryImageLoad);
     placeMasonryCards(newCards);
+    watchInlineVideos(batch);
     updateGalleryMeta(nextCount, items.length);
     if (window.Fancybox) Fancybox.bind("[data-fancybox='portfolio']", {});
-    loadMoreButton?.classList.remove("is-loading");
-    isLoadingMore = false;
+    loadMoreWrap?.classList.add("is-loading");
     window.setTimeout(() => preloadNextPortfolioPage(items), 250);
+    // Se espera a que las fotos nuevas tengan su lugar antes de revisar si hace falta otra tanda
+    // (si no, la galería todavía se ve corta y cargaría todo de golpe).
+    const started = Date.now();
+    const settle = () => {
+      const placed = newCards.every((card) => card.dataset.masonryPlaced === "true");
+      if (!placed && Date.now() - started < 2500) { window.setTimeout(settle, 120); return; }
+      loadMoreButton?.classList.remove("is-loading");
+      loadMoreWrap?.classList.remove("is-loading");
+      isLoadingMore = false;
+      maybeLoadMore();
+    };
+    window.setTimeout(settle, 120);
   });
 }
 
 function setupPortfolioIntroLinks() {
+  styleGuide?.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-guide-category]");
+    if (!card) return;
+    setActiveCategory(card.dataset.guideCategory, { shouldScroll: true, updateIntro: true });
+  });
   portfolioIntro?.addEventListener("click", (event) => {
     const categoryLink = event.target.closest("[data-intro-category]");
     if (categoryLink) {
@@ -684,14 +861,16 @@ function setupCategoryLinks() {
 function renderCategoryList() {
   if (!categoryList) return;
 
-  categoryList.innerHTML = Object.keys(categoryFolders)
+  categoryList.innerHTML = [...Object.keys(categoryFolders), ...VIDEO_CATEGORIES]
     .map((category) => {
-      const photoCount = categoryFolders[category].length;
+      const isVideo = VIDEO_CATEGORIES.includes(category);
+      const count = (isVideo ? videoFolders : categoryFolders)[category].length;
+      const noun = isVideo ? (count === 1 ? "video" : "videos") : "fotos";
       return `
         <a class="category-card" href="portfolio.html?category=${encodeURIComponent(category)}">
           <i></i>
           <h2>${categoryLabel(category)}</h2>
-          <strong>${photoCount === 0 ? "Próximamente" : `${photoCount} fotos`}</strong>
+          <strong>${count === 0 ? "Próximamente" : `${count} ${noun}`}</strong>
           <p>${categoryDescriptions[category]}</p>
         </a>
       `;

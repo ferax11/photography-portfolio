@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>TikTok - Ferax Studio</title>
+  <link rel="icon" type="image/svg+xml" href="dist/assets/brand/favicon.svg?v=20261212a" />
+  <style>
+    body { font: 16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0; color: #111; background: #fff; }
+    main { max-width: 30rem; margin: 18vh auto; padding: 0 1.5rem; }
+    h1 { font-size: 1.7rem; margin: 0 0 .6rem; letter-spacing: -.01em; }
+    p { color: #555; line-height: 1.55; margin: 0; }
+    @media (prefers-color-scheme: dark) { body { background: #000; color: #f5f5f7; } p { color: #a1a1a6; } }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1 id="t">Conectando TikTok…</h1>
+    <p id="m">Un momento.</p>
+  </main>
+  <script src="dist/pricing.js?v=20261215b"></script>
+  <script>
+    (async function () {
+      const show = (t, m) => { document.getElementById("t").textContent = t; document.getElementById("m").textContent = m; };
+      const q = new URLSearchParams(location.search);
+      // Quita el código de la barra de direcciones: solo sirve una vez.
+      history.replaceState(null, "", location.pathname);
+      const url = ((window.FERAX_PRICING || {}).quoteWebhook || "").trim();
+      if (!q.get("state") || !(q.get("code") || q.get("error"))) return show("Nada que conectar", "Abre el panel (Métricas → TikTok) y toca Conectar.");
+      if (!url) return show("No se pudo conectar", "Falta la dirección del script.");
+      const p = new URLSearchParams({ json: "1", state: q.get("state") });
+      ["code", "error", "error_description"].forEach((k) => { if (q.get(k)) p.set(k, q.get(k)); });
+      try {
+        const r = await (await fetch(url + "?" + p.toString())).json();
+        show(r.title || (r.ok ? "TikTok conectado" : "No se pudo conectar"), r.message || "");
+      } catch (e) {
+        show("No se pudo conectar", "No hubo respuesta del script. Vuelve al panel e inténtalo de nuevo.");
+      }
+    })();
+  </script>
+</body>
+
+</html>

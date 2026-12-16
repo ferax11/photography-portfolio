@@ -13,3 +13,6 @@ COTIZADOR.md
 dist/admin-finanzas.js
 dist/admin-redes.js
 dist/admin-tiktok.js
+
+# Skills de Claude instaladas localmente (no se publican)
+.claude/skills/
