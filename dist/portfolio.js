@@ -239,6 +239,13 @@ function categoryLabel(category) {
   return categoryLabels[category] || category;
 }
 
+// Fotos en Cloudinary: se pide el ancho justo (f_auto y q_auto eligen formato y calidad).
+function cloudWidth(filePath, width) {
+  return /^https:\/\/res\.cloudinary\.com\//.test(filePath)
+    ? filePath.replace(/\/image\/upload\/(?:[a-z]_[^/]*\/)?/, `/image/upload/f_auto,q_auto,c_limit,w_${width}/`)
+    : filePath;
+}
+
 function optimizedPath(filePath) {
   if (filePath.includes("dist/assets/images/")) {
     return filePath
@@ -575,7 +582,7 @@ function portfolioCardMarkup(item, className = "") {
   }
   return `
     <a class="portfolio-card${className ? ` ${className}` : ""}" href="${optimizedPath(item.image)}" data-fancybox="portfolio" data-caption="${categoryLabel(item.category)}">
-      <img src="${optimizedPath(item.image)}" alt="${categoryLabel(item.category)} de Ferax Studio" loading="lazy" decoding="async" />
+      <img src="${cloudWidth(optimizedPath(item.image), 1200)}" alt="${categoryLabel(item.category)} de Ferax Studio" loading="lazy" decoding="async" />
     </a>
   `;
 }
@@ -594,7 +601,7 @@ function preloadNextPortfolioPage(items = getFilteredItems()) {
 
   const start = visibleCount;
   const end = Math.min(visibleCount + PAGE_SIZE, items.length);
-  items.slice(start, end).forEach((item) => preloadImage(optimizedPath(item.image)));
+  items.slice(start, end).forEach((item) => preloadImage(cloudWidth(optimizedPath(item.image), 1200)));
 }
 
 function updateGalleryMeta(visibleItemsCount, totalItemsCount) {
@@ -952,7 +959,7 @@ function renderCategoryList() {
 // Versión liviana de una foto (dist/thumbs.js), si existe: "s" para mostrar, "l" para ampliar.
 function thumbOf(image, size) {
   const t = (window.FERAX_THUMBS || {})[image];
-  return (t && t[size]) || optimizedPath(image);
+  return (t && t[size]) || cloudWidth(optimizedPath(image), size === "s" ? 900 : 2000);
 }
 
 function renderAboutGallery() {

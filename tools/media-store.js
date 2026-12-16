@@ -47,24 +47,15 @@ function backup(file) {
   mine.slice(0, Math.max(0, mine.length - 40)).forEach((f) => fs.unlinkSync(path.join(BACKUP_DIR, f)));
 }
 
+const FORMAT = require("../dist/site-data-format.js");
 function writeData(data) {
   backup(DATA_FILE);
-  const list = (arr, indent) => arr.map((p) => `${indent}${JSON.stringify(p)}`).join(",\n");
-  const body = Object.entries(data.categoryFolders)
-    .map(([cat, arr]) => `  ${JSON.stringify(cat)}: [\n${list(arr, "    ")}\n  ]`).join(",\n");
-  const text = `const categoryFolders = {\n${body}\n};\n\nconst aboutImages = [\n${list(data.aboutImages, "  ")}\n];\n`;
-  fs.writeFileSync(DATA_FILE, text);
+  fs.writeFileSync(DATA_FILE, FORMAT.dataText(data, Date.now()));
 }
 
 function writeMedia(media) {
   backup(MEDIA_FILE);
-  const text = `/* Generado por el panel interno (Fotos). Puedes editarlo a mano, pero el panel lo reescribe. */
-window.FERAX_MEDIA = ${JSON.stringify(media, null, 2)};
-if (window.FERAX_MEDIA.radius != null) {
-  document.documentElement.style.setProperty("--photo-radius", window.FERAX_MEDIA.radius + "px");
-}
-`;
-  fs.writeFileSync(MEDIA_FILE, text);
+  fs.writeFileSync(MEDIA_FILE, FORMAT.mediaText(media, Date.now()));
 }
 
 /* ---------- Utilidades ---------- */

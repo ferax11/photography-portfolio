@@ -157,6 +157,7 @@ function notify_(rec, summary, kind) {
 function admin_(body) {
   if (String(body.action).indexOf('panel-') === 0) return out_(panel_(body)); // acceso al panel con Google
   if (body.key !== ADMIN_KEY || ADMIN_KEY === 'CAMBIA-ESTA-CLAVE') return out_({ ok: false, error: 'clave' });
+  if (String(body.action).indexOf('fotos-') === 0) return out_(fotos_(body)); // fotos del sitio desde el panel publicado
   if (body.action === 'db-save') {
     const text = JSON.stringify(body.db || {});
     const f = dbFile_();
@@ -567,5 +568,67 @@ function panel_(body) {
     if (allowed.indexOf(email) < 0) return { ok: false, error: 'correo', email: email };
     return { ok: true, email: email, panelKey: key, syncKey: ADMIN_KEY };
   }
+  return { ok: false, error: 'accion' };
+}
+
+// ---------- Fotos del sitio desde el panel publicado ----------
+// Las fotos viven en Cloudinary; la lista de fotos (dist/data.js y dist/site-media.js) vive en GitHub.
+// El panel lee y guarda esa lista por aquí, con un token de GitHub que solo conoce este script.
+// fotos-token: guarda el token (permiso "Contents: read and write" solo en el repositorio del sitio).
+// fotos-estado: dice si ya hay token. fotos-leer: devuelve los dos archivos. fotos-guardar: los publica en un solo commit.
+var GH_REPO = 'ferax11/photography-portfolio', GH_BRANCH = 'main';
+var FOTOS_FILES = ['dist/data.js', 'dist/site-media.js'];
+function gh_(method, path, payload) {
+  var token = PropertiesService.getScriptProperties().getProperty('GH_TOKEN');
+  if (!token) throw new Error('sin-token');
+  var opt = { method: method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } };
+  if (payload) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(payload); }
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/' + GH_REPO + path, opt);
+  var code = r.getResponseCode(), j = {};
+  try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) { j = {}; }
+  if (code >= 300) throw new Error('github ' + code + (j.message ? ': ' + j.message : ''));
+  return j;
+}
+function ghFile_(f, ref) {
+  var c = gh_('get', '/contents/' + f + '?ref=' + encodeURIComponent(ref || GH_BRANCH));
+  return { sha: c.sha, text: Utilities.newBlob(Utilities.base64Decode(String(c.content || '').replace(/\s/g, ''))).getDataAsString('UTF-8') };
+}
+function fotos_(body) {
+  var p = PropertiesService.getScriptProperties();
+  try {
+    if (body.action === 'fotos-token') {
+      var t = String(body.token || '').trim();
+      if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) return { ok: false, error: 'token-formato' };
+      var old = p.getProperty('GH_TOKEN');
+      p.setProperty('GH_TOKEN', t);
+      var repo;
+      try { repo = gh_('get', ''); } catch (e) { if (old) p.setProperty('GH_TOKEN', old); else p.deleteProperty('GH_TOKEN'); return { ok: false, error: 'token-invalido' }; }
+      if (!repo.permissions || !repo.permissions.push) { if (old) p.setProperty('GH_TOKEN', old); else p.deleteProperty('GH_TOKEN'); return { ok: false, error: 'token-permiso' }; }
+      return { ok: true };
+    }
+    if (body.action === 'fotos-estado') return { ok: true, listo: !!p.getProperty('GH_TOKEN') };
+    if (body.action === 'fotos-leer') {
+      var out = { ok: true, files: {} };
+      FOTOS_FILES.forEach(function (f) { out.files[f] = ghFile_(f); });
+      return out;
+    }
+    if (body.action === 'fotos-guardar') {
+      var files = body.files || {};
+      var names = Object.keys(files).filter(function (f) { return FOTOS_FILES.indexOf(f) >= 0; });
+      if (!names.length) return { ok: false, error: 'faltan datos' };
+      var head = gh_('get', '/git/ref/heads/' + GH_BRANCH).object.sha;
+      // Si estos archivos cambiaron después de que el panel los leyó, no se pisan: el panel vuelve a leer.
+      for (var i = 0; i < names.length; i++) {
+        if (ghFile_(names[i], head).sha !== files[names[i]].base) return { ok: false, error: 'conflicto' };
+      }
+      var commit = gh_('get', '/git/commits/' + head);
+      var tree = gh_('post', '/git/trees', { base_tree: commit.tree.sha, tree: names.map(function (f) { return { path: f, mode: '100644', type: 'blob', content: String(files[f].text) }; }) });
+      var nc = gh_('post', '/git/commits', { message: String(body.message || 'Fotos del sitio (panel)').slice(0, 200), tree: tree.sha, parents: [head] });
+      gh_('patch', '/git/refs/heads/' + GH_BRANCH, { sha: nc.sha });
+      var shas = {};
+      names.forEach(function (f) { shas[f] = ghFile_(f, nc.sha).sha; });
+      return { ok: true, commit: nc.sha, shas: shas };
+    }
+  } catch (e) { return { ok: false, error: String(e.message || e).slice(0, 200) }; }
   return { ok: false, error: 'accion' };
 }

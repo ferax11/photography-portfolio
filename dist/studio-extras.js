@@ -6,7 +6,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
-  const src = (p) => encodeURI(p);
+  const src = (p) => (/^https?:/.test(p) ? p : encodeURI(p));
 
   const brands = (media.brands || []).filter((b) => b && (b.name || b.logo));
   const bSec = document.getElementById("studioBrands");
