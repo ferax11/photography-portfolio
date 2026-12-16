@@ -82,7 +82,14 @@ const categoryFolders = {
     "dist/assets/portfolio/bebidas/bebidas/coca-cola-302-2.jpg",
     "dist/assets/portfolio/bebidas/bebidas/coca-cola-302.jpg",
     "dist/assets/portfolio/bebidas/bebidas/coca-cola-304.jpg",
-    "dist/assets/portfolio/bebidas/bebidas/coca-cola-306.jpg"
+    "dist/assets/portfolio/bebidas/bebidas/coca-cola-306.jpg",
+    "dist/assets/portfolio/sobre-mi/subidas/_DSC9535.jpg",
+    "dist/assets/portfolio/bebidas/bebidas/_DSC9516.jpg",
+    "dist/assets/portfolio/bebidas/bebidas/_DSC9517.jpg",
+    "dist/assets/portfolio/bebidas/bebidas/_DSC9521.jpg",
+    "dist/assets/portfolio/bebidas/bebidas/_DSC9557.jpg",
+    "dist/assets/portfolio/bebidas/bebidas/_DSC9566.jpg",
+    "dist/assets/portfolio/bebidas/bebidas/_DSC9642.jpg"
   ],
   "Producto": [
     "dist/assets/portfolio/producto/Varias/DSC05100-Mejorado-NR 2.jpg",
@@ -104,16 +111,13 @@ const categoryFolders = {
     "dist/assets/portfolio/producto/brilla-gifts/dsc00434.jpg",
     "dist/assets/portfolio/producto/brilla-gifts/experimento-122-editar.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-081.jpg",
-    "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-083.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-089.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-090.jpg",
-    "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-107.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-113.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-121.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-125.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-126.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-130.jpg",
-    "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-141.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-174.jpg",
     "dist/assets/portfolio/producto/flores/sesion-de-estudio-flores-jazmin-203.jpg",
     "dist/assets/portfolio/producto/ONE/ONE camisas -500.jpg",
@@ -128,7 +132,14 @@ const categoryFolders = {
     "dist/assets/portfolio/producto/ONE/ONE camisas -629.jpg",
     "dist/assets/portfolio/producto/ONE/ONE camisas -713.jpg",
     "dist/assets/portfolio/producto/ONE/ONE camisas -726.jpg",
-    "dist/assets/portfolio/producto/ONE/ONE camisas -730.jpg"
+    "dist/assets/portfolio/producto/ONE/ONE camisas -730.jpg",
+    "dist/assets/portfolio/producto/ONE/BRILLA NAVIDAD-3388.jpg",
+    "dist/assets/portfolio/producto/ONE/BRILLA NAVIDAD-3392.jpg",
+    "dist/assets/portfolio/producto/ONE/BRILLA NAVIDAD-3481.jpg",
+    "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-646.jpg",
+    "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-683.jpg",
+    "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-857.jpg",
+    "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-892.jpg"
   ],
   "Ecommerce": [
     "dist/assets/portfolio/ecommerce/t27-agendas/t27-agam-1.jpg",
@@ -275,7 +286,16 @@ const categoryFolders = {
     "dist/assets/portfolio/Mirada persona/IMG_7185.jpg",
     "dist/assets/portfolio/Mirada persona/dsc01895.jpg",
     "dist/assets/portfolio/Mirada persona/dsc01902.jpg",
-    "dist/assets/portfolio/Mirada persona/dsc06653.jpg"
+    "dist/assets/portfolio/Mirada persona/dsc06653.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC09877.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC09878.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC09848.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC09686.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC01895-1.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC01903.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC06722.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC06735.jpg",
+    "dist/assets/portfolio/Mirada persona/DSC06779.jpg"
   ],
   "Inmobiliaria": [
     "dist/assets/portfolio/inmobiliaria/jymmy-airbnb/dsc03245-hdr.jpg",
@@ -307,7 +327,14 @@ const categoryFolders = {
     "dist/assets/portfolio/inmobiliaria/urbanica/dsc02201.jpg",
     "dist/assets/portfolio/inmobiliaria/urbanica/dsc02202-editar.jpg",
     "dist/assets/portfolio/inmobiliaria/urbanica/dsc02203.jpg",
-    "dist/assets/portfolio/inmobiliaria/urbanica/piscina.jpg"
+    "dist/assets/portfolio/inmobiliaria/urbanica/piscina.jpg",
+    "dist/assets/portfolio/inmobiliaria/jymmy-airbnb/Airbnb 8-4 Rafael-34.jpg",
+    "dist/assets/portfolio/inmobiliaria/jymmy-airbnb/Airbnb 8-4 Rafael-47.jpg",
+    "dist/assets/portfolio/inmobiliaria/jymmy-airbnb/Airbnb 8-4 Rafael-48.jpg",
+    "dist/assets/portfolio/inmobiliaria/jymmy-airbnb/Airbnb 8-4 Rafael-59.jpg",
+    "dist/assets/portfolio/inmobiliaria/jymmy-airbnb/Airbnb 8-4 Rafael-60.jpg",
+    "dist/assets/portfolio/inmobiliaria/jymmy-airbnb/Airbnb 8-4 Rafael-70.jpg",
+    "dist/assets/portfolio/inmobiliaria/jymmy-airbnb/Airbnb 8-4 Rafael-77.jpg"
   ]
 };
 

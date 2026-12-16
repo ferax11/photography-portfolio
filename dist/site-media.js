@@ -1,19 +1,20 @@
 /* Generado por el panel interno (Fotos). Puedes editarlo a mano, pero el panel lo reescribe. */
 window.FERAX_MEDIA = {
   "radius": 20,
-  "hero": "dist/assets/portfolio/sobre-mi/subidas/ferax yo-3735.jpg",
+  "hero": "dist/assets/portfolio/sobre-mi/fernando-alfaro/dsc07383.jpg",
   "aboutSlider": [
-    "dist/assets/portfolio/sobre-mi/fernando-alfaro/dsc07396.jpg",
-    "dist/assets/portfolio/sobre-mi/fernando-alfaro/dsc07383.jpg"
+    "dist/assets/portfolio/sobre-mi/subidas/ferax yo-3752.jpg",
+    "dist/assets/portfolio/sobre-mi/subidas/ferax yo-3798.jpg"
   ],
   "covers": {
     "Todo": "dist/assets/portfolio/sobre-mi/fernando-alfaro/dsc07383.jpg",
     "Gastronomica": "dist/assets/portfolio/gastronomia/kreef-variado/dsc00598.jpg",
-    "Bebidas": "dist/assets/portfolio/bebidas/bebidas/DSC03080.JPG",
-    "Producto": "dist/assets/portfolio/producto/Varias/DSC05100-Mejorado-NR 2.jpg",
-    "Retrato": "dist/assets/portfolio/retrato/retratos/retratos-996.jpg",
-    "MiradaPersonal": "dist/assets/portfolio/Mirada persona/DSC00902.JPG",
-    "Inmobiliaria": "dist/assets/portfolio/inmobiliaria/urbanica/dsc01890-mejorado-nr.jpg"
+    "Bebidas": "dist/assets/portfolio/bebidas/bebidas/_DSC9521.jpg",
+    "Producto": "dist/assets/portfolio/sobre-mi/subidas/BRILLA NAVIDAD-3388.jpg",
+    "Retrato": "dist/assets/portfolio/retrato/retratos/Alessandra Farma-1093.jpg",
+    "MiradaPersonal": "dist/assets/portfolio/Mirada persona/DSC01903.jpg",
+    "Inmobiliaria": "dist/assets/portfolio/inmobiliaria/urbanica/dsc01890-mejorado-nr.jpg",
+    "Ecommerce": "dist/assets/portfolio/producto/e-commerce fondo blanco/fotos de prodcuto prueba -409.jpg"
   },
   "home": {
     "Gastronomica": [
