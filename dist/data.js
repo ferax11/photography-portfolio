@@ -104,7 +104,9 @@ const categoryFolders = {
     "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462213/ferax-studio/bebidas/bebidas/_DSC9642_nhwn1z.jpg",
     "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462254/ferax-studio/lifestyle/variado/dsc05061_swgdil.jpg",
     "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462254/ferax-studio/lifestyle/variado/dsc08375_jwvcdg.jpg",
-    "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462254/ferax-studio/lifestyle/variado/dsc08522_rc7u8f.jpg"
+    "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462254/ferax-studio/lifestyle/variado/dsc08522_rc7u8f.jpg",
+    "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797463303/ferax-studio/bebidas/bebidas/_DSC9529_ei0gvz.jpg",
+    "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797463304/ferax-studio/bebidas/bebidas/_DSC9644_osq1hk.jpg"
   ],
   "Producto": [
     "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462265/ferax-studio/producto/Varias/DSC05100-Mejorado-NR_2_byy4rc.jpg",
@@ -344,7 +346,7 @@ const aboutImages = [
 (function () {
   try {
     var d = JSON.parse(localStorage.getItem("ferax.siteDraft") || "null");
-    if (!d || !d.data || !(d.rev > 1797462394911)) return;
+    if (!d || !d.data || !(d.rev > 1797463323355)) return;
     Object.keys(categoryFolders).forEach(function (k) { delete categoryFolders[k]; });
     Object.assign(categoryFolders, d.data.categoryFolders);
     aboutImages.length = 0;

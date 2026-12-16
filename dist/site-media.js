@@ -9,7 +9,7 @@ window.FERAX_MEDIA = {
   "covers": {
     "Todo": "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462289/ferax-studio/sobre-mi/fernando-alfaro/dsc07383_jtctaq.jpg",
     "Gastronomica": "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462224/ferax-studio/gastronomia/kreef-variado/dsc00598_uur4lj.jpg",
-    "Bebidas": "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462212/ferax-studio/bebidas/bebidas/_DSC9521_rwsn3d.jpg",
+    "Bebidas": "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462291/ferax-studio/sobre-mi/subidas/_DSC9535_utlyk5.jpg",
     "Producto": "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462291/ferax-studio/sobre-mi/subidas/BRILLA_NAVIDAD-3388_puksn2.jpg",
     "Retrato": "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462282/ferax-studio/retrato/retratos/Alessandra_Farma-1093_q5txn9.jpg",
     "MiradaPersonal": "https://res.cloudinary.com/dcdzphcup/image/upload/f_auto,q_auto,c_limit,w_2000/v1797462193/ferax-studio/Mirada%20persona/DSC01903_pzggvd.jpg",
@@ -177,7 +177,7 @@ window.FERAX_MEDIA = {
 (function () {
   try {
     var d = JSON.parse(localStorage.getItem("ferax.siteDraft") || "null");
-    if (d && d.media && d.rev > 1797462394911) window.FERAX_MEDIA = d.media;
+    if (d && d.media && d.rev > 1797463323355) window.FERAX_MEDIA = d.media;
   } catch (e) { /* sin borrador */ }
 })();
 if (window.FERAX_MEDIA.radius != null) {
