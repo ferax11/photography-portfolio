@@ -14,5 +14,8 @@ dist/admin-finanzas.js
 dist/admin-redes.js
 dist/admin-tiktok.js
 
+# Llave del panel cifrado (panel.html). Nunca se sube.
+.panel-key.json
+
 # Skills de Claude instaladas localmente (no se publican)
 .claude/skills/

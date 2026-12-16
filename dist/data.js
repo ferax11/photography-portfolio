@@ -67,7 +67,19 @@ const categoryFolders = {
     "dist/assets/portfolio/gastronomia/olor-de-mar/dsc04402.jpg",
     "dist/assets/portfolio/gastronomia/olor-de-mar/dsc04405.jpg",
     "dist/assets/portfolio/gastronomia/seleccion-general/galletas-lotus-aptron.jpg",
-    "dist/assets/portfolio/gastronomia/seleccion-general/galletas-y-cafe-4539.jpg"
+    "dist/assets/portfolio/gastronomia/seleccion-general/galletas-y-cafe-4539.jpg",
+    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1595.jpg",
+    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1670.jpg",
+    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1769.jpg",
+    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1900.jpg",
+    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1907.jpg",
+    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1956.jpg",
+    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1959.jpg",
+    "dist/assets/portfolio/lifestyle/la-pampa/pampa-mp-oct-3066-3.jpg",
+    "dist/assets/portfolio/lifestyle/la-pampa/pampa-mp-oct-3105.jpg",
+    "dist/assets/portfolio/lifestyle/variado/dsc05014.jpg",
+    "dist/assets/portfolio/lifestyle/variado/dsc08466-2.jpg",
+    "dist/assets/portfolio/lifestyle/variado/la-rueda-3372.jpg"
   ],
   "Bebidas": [
     "dist/assets/portfolio/bebidas/bebidas/DSC03080.JPG",
@@ -89,7 +101,10 @@ const categoryFolders = {
     "dist/assets/portfolio/bebidas/bebidas/_DSC9521.jpg",
     "dist/assets/portfolio/bebidas/bebidas/_DSC9557.jpg",
     "dist/assets/portfolio/bebidas/bebidas/_DSC9566.jpg",
-    "dist/assets/portfolio/bebidas/bebidas/_DSC9642.jpg"
+    "dist/assets/portfolio/bebidas/bebidas/_DSC9642.jpg",
+    "dist/assets/portfolio/lifestyle/variado/dsc05061.jpg",
+    "dist/assets/portfolio/lifestyle/variado/dsc08375.jpg",
+    "dist/assets/portfolio/lifestyle/variado/dsc08522.jpg"
   ],
   "Producto": [
     "dist/assets/portfolio/producto/Varias/DSC05100-Mejorado-NR 2.jpg",
@@ -139,7 +154,15 @@ const categoryFolders = {
     "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-646.jpg",
     "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-683.jpg",
     "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-857.jpg",
-    "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-892.jpg"
+    "dist/assets/portfolio/producto/ONE/Dia de las madres Brilla Gifts-892.jpg",
+    "dist/assets/portfolio/lifestyle/variado/brilla-navidad-3401.jpg",
+    "dist/assets/portfolio/still/brilla-navidad/brilla-navidad-3388.jpg",
+    "dist/assets/portfolio/still/brilla-navidad/brilla-navidad-3392.jpg",
+    "dist/assets/portfolio/still/brilla-navidad/brilla-navidad-3481.jpg",
+    "dist/assets/portfolio/producto/brilla-gifts/Dia de las madres Brilla Gifts-646.JPG",
+    "dist/assets/portfolio/producto/brilla-gifts/Dia de las madres Brilla Gifts-683.JPG",
+    "dist/assets/portfolio/producto/brilla-gifts/Dia de las madres Brilla Gifts-857.JPG",
+    "dist/assets/portfolio/producto/brilla-gifts/dia-de-las-madres-brilla-gifts-892.jpg"
   ],
   "Ecommerce": [
     "dist/assets/portfolio/ecommerce/t27-agendas/t27-agam-1.jpg",
@@ -187,33 +210,6 @@ const categoryFolders = {
     "dist/assets/portfolio/producto/e-commerce fondo blanco/DSC08045.JPG",
     "dist/assets/portfolio/producto/e-commerce fondo blanco/DSC08046.JPG",
     "dist/assets/portfolio/producto/e-commerce fondo blanco/fotos de prodcuto prueba -409.jpg"
-  ],
-  "Lifestyle": [
-    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1595.jpg",
-    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1670.jpg",
-    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1769.jpg",
-    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1900.jpg",
-    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1907.jpg",
-    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1956.jpg",
-    "dist/assets/portfolio/lifestyle/kreef/kreef-2026-menu-1959.jpg",
-    "dist/assets/portfolio/lifestyle/la-pampa/pampa-mp-oct-3066-3.jpg",
-    "dist/assets/portfolio/lifestyle/la-pampa/pampa-mp-oct-3105.jpg",
-    "dist/assets/portfolio/lifestyle/variado/dsc05014.jpg",
-    "dist/assets/portfolio/lifestyle/variado/dsc05061.jpg",
-    "dist/assets/portfolio/lifestyle/variado/dsc08375.jpg",
-    "dist/assets/portfolio/lifestyle/variado/dsc08466-2.jpg",
-    "dist/assets/portfolio/lifestyle/variado/dsc08522.jpg",
-    "dist/assets/portfolio/lifestyle/variado/la-rueda-3372.jpg",
-    "dist/assets/portfolio/lifestyle/variado/brilla-navidad-3401.jpg"
-  ],
-  "Still": [
-    "dist/assets/portfolio/still/brilla-navidad/brilla-navidad-3388.jpg",
-    "dist/assets/portfolio/still/brilla-navidad/brilla-navidad-3392.jpg",
-    "dist/assets/portfolio/still/brilla-navidad/brilla-navidad-3481.jpg",
-    "dist/assets/portfolio/producto/brilla-gifts/Dia de las madres Brilla Gifts-646.JPG",
-    "dist/assets/portfolio/producto/brilla-gifts/Dia de las madres Brilla Gifts-683.JPG",
-    "dist/assets/portfolio/producto/brilla-gifts/Dia de las madres Brilla Gifts-857.JPG",
-    "dist/assets/portfolio/producto/brilla-gifts/dia-de-las-madres-brilla-gifts-892.jpg"
   ],
   "Retrato": [
     "dist/assets/portfolio/retrato/retratos/DSC00665.JPG",

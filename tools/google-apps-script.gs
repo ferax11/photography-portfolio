@@ -141,7 +141,8 @@ function notify_(rec, summary, kind) {
     'Cliente: ' + (c.n || '') + (c.b ? ' (' + c.b + ')' : ''),
     c.p ? 'WhatsApp: ' + c.p : null,
     c.e ? 'Correo: ' + c.e : null,
-    c.s ? 'Instagram / web: ' + c.s : null,
+    c.s ? 'Instagram / web: ' + c.s : (c.ns ? 'Instagram / web: aún no tiene redes ni página web' : null),
+    more && rec.w && rec.w.contact ? 'Quiere que lo contacten por: ' + rec.w.contact : null,
     summary ? 'Servicios: ' + summary : null,
     rec.s ? 'Inversión: $' + rec.s.mid + ' USD + IVA' : null,
     c.m ? 'Notas: ' + c.m : null,
@@ -154,6 +155,7 @@ function notify_(rec, summary, kind) {
 
 // Acciones del panel interno (requieren la clave): guardar finanzas y subir o borrar archivos.
 function admin_(body) {
+  if (String(body.action).indexOf('panel-') === 0) return out_(panel_(body)); // acceso al panel con Google
   if (body.key !== ADMIN_KEY || ADMIN_KEY === 'CAMBIA-ESTA-CLAVE') return out_({ ok: false, error: 'clave' });
   if (body.action === 'db-save') {
     const text = JSON.stringify(body.db || {});
@@ -531,4 +533,39 @@ function doGet(e) {
     continued: rows.filter(function (r) { return r[CONT_COL - 1]; }).map(function (r) { return { id: String(r[1]), at: new Date(r[CONT_COL - 1]).getTime() }; }),
     files: rows.map(function (r) { return { id: String(r[1]), n: driveIds(r[REFS_COL - 1]).length }; }),
   });
+}
+
+// ---------- Acceso al panel desde el sitio publicado (Iniciar sesión con Google) ----------
+// panel-setup (con tu clave): guarda la llave del panel cifrado, el ID de cliente de Google y los correos autorizados.
+// panel-info  (con tu clave): dice qué correos tienen acceso.
+// panel-open  (sin clave):    recibe el inicio de sesión de Google; si el correo está autorizado, entrega la llave del panel.
+function panel_(body) {
+  const p = PropertiesService.getScriptProperties();
+  const isOwner = body.key === ADMIN_KEY && ADMIN_KEY !== 'CAMBIA-ESTA-CLAVE';
+  if (body.action === 'panel-setup') {
+    if (!isOwner) return { ok: false, error: 'clave' };
+    const emails = (body.emails || []).map(function (x) { return String(x).trim().toLowerCase(); })
+      .filter(function (x) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); });
+    if (!emails.length || !/\.apps\.googleusercontent\.com$/.test(String(body.clientId || '')) || !body.panelKey) return { ok: false, error: 'faltan datos' };
+    p.setProperties({ PANEL_KEY: String(body.panelKey), PANEL_CLIENT: String(body.clientId), PANEL_EMAILS: emails.join(',') });
+    return { ok: true, emails: emails };
+  }
+  if (body.action === 'panel-info') {
+    if (!isOwner) return { ok: false, error: 'clave' };
+    return { ok: true, clientId: p.getProperty('PANEL_CLIENT') || '', emails: (p.getProperty('PANEL_EMAILS') || '').split(',').filter(String) };
+  }
+  if (body.action === 'panel-open') {
+    const client = p.getProperty('PANEL_CLIENT'), key = p.getProperty('PANEL_KEY');
+    if (!client || !key) return { ok: false, error: 'sin-configurar' };
+    const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(String(body.idToken || '')), { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return { ok: false, error: 'google' };
+    const t = JSON.parse(res.getContentText() || '{}');
+    const email = String(t.email || '').toLowerCase();
+    const valid = t.aud === client && /^(https:\/\/)?accounts\.google\.com$/.test(String(t.iss)) && String(t.email_verified) === 'true' && Number(t.exp) * 1000 > Date.now();
+    if (!valid) return { ok: false, error: 'google' };
+    const allowed = (p.getProperty('PANEL_EMAILS') || '').split(',');
+    if (allowed.indexOf(email) < 0) return { ok: false, error: 'correo', email: email };
+    return { ok: true, email: email, panelKey: key, syncKey: ADMIN_KEY };
+  }
+  return { ok: false, error: 'accion' };
 }

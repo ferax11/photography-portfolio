@@ -1,6 +1,6 @@
 /* Generado desde el panel admin (Publicar precios). No editar a mano. */
 window.FERAX_PRICING = {
-  "version": 3,
+  "version": 5,
   "mode": "dollars",
   "brand": {
     "name": "Ferax Studio",
@@ -44,14 +44,21 @@ window.FERAX_PRICING = {
       "img": "dist/assets/quote/svc-gastronomia.jpg",
       "focusLabel": "¿Cuál es el enfoque de tu negocio?",
       "focus": [
-        "Restaurante o gastronomía comercial",
-        "Cafetería, panadería y repostería",
-        "Bebidas y coctelería",
+        "Restaurante",
+        "Cafetería o brunch",
+        "Panadería, pastelería y repostería",
+        "Comida rápida o delivery",
+        "Food truck o comida callejera",
+        "Bar, coctelería o cervecería",
+        "Hotel, catering o banquetes",
+        "Marca de alimentos o empacados",
         "Otro"
       ],
       "multiStyle": true,
       "stylingLabel": "Food styling",
       "stylingDesc": "Preparamos y acomodamos cada platillo para la cámara: props, vapor, brillo y texturas. Si el negocio ya prepara los platos para la foto, no es necesario.",
+      "stylingNote": "Una persona especializada prepara y monta la comida para la cámara. Suma $200 o más, según el proyecto.",
+      "stylingMin": 200,
       "stylingBase": 15,
       "stylingPerUnit": 6,
       "preHours": 30,
@@ -526,12 +533,64 @@ window.FERAX_PRICING = {
       "deliverText": "Cobertura fotográfica del evento: {qty}",
       "img": "dist/assets/quote/svc-eventos.jpg",
       "focusLabel": "¿Qué tipo de evento es?",
+      "focusGroups": [
+        {
+          "id": "corp",
+          "label": "Corporativo o de marca",
+          "desc": "Conferencias, lanzamientos, inauguraciones y eventos de empresa",
+          "items": [
+            "Conferencia o congreso",
+            "Lanzamiento de producto",
+            "Inauguración",
+            "Fiesta o celebración de empresa",
+            "Activación de marca",
+            "Feria o exposición",
+            "Otro"
+          ]
+        },
+        {
+          "id": "social",
+          "label": "Social o personal",
+          "desc": "Bodas, XV años, baby shower, cumpleaños y celebraciones familiares",
+          "items": [
+            "Boda",
+            "Boda civil",
+            "Pedida de mano o propuesta",
+            "XV años",
+            "Cumpleaños",
+            "Baby shower",
+            "Gender reveal",
+            "Bautizo o primera comunión",
+            "Graduación",
+            "Aniversario",
+            "Despedida de soltera o soltero",
+            "Otro"
+          ]
+        }
+      ],
       "focus": [
-        "Corporativo o conferencia",
-        "Lanzamiento o inauguración",
-        "Social (cumpleaños, fiestas)",
+        "Conferencia o congreso",
+        "Lanzamiento de producto",
+        "Inauguración",
+        "Fiesta o celebración de empresa",
+        "Activación de marca",
+        "Feria o exposición",
+        "Boda",
+        "Boda civil",
+        "Pedida de mano o propuesta",
+        "XV años",
+        "Cumpleaños",
+        "Baby shower",
+        "Gender reveal",
+        "Bautizo o primera comunión",
+        "Graduación",
+        "Aniversario",
+        "Despedida de soltera o soltero",
         "Otro"
       ],
+      "fixedPhotos": true,
+      "noUsage": true,
+      "photoNote": "Te entregamos una selección editada de las mejores fotos. La cantidad final queda establecida en el contrato.",
       "multiStyle": false,
       "minimum": 100,
       "preHours": 15,
@@ -646,11 +705,13 @@ window.FERAX_PRICING = {
     {
       "id": "reel",
       "label": "Videos de contenido",
-      "desc": "Reels y TikToks grabados con teléfono: dinámicos, rápidos y listos para redes.",
-      "spec": "grabados con teléfono, hasta 45 segundos cada uno",
+      "desc": "Reels y TikToks dinámicos, rápidos y listos para redes. Con teléfono o con cámara profesional.",
+      "spec": "hasta 45 segundos cada uno",
       "img": "dist/assets/quote/video-reel.jpg",
       "price": 35.2,
       "sessionPerClip": 0.25,
+      "camPrice": 45,
+      "camSession": 0.35,
       "quantities": [
         {
           "id": "v1",
@@ -684,9 +745,9 @@ window.FERAX_PRICING = {
     {
       "id": "corp",
       "label": "Video profesional",
-      "desc": "Línea profesional y técnica: videos cortos grabados con cámara, lentes e iluminación profesional.",
-      "spec": "grabados con cámara profesional, hasta 60 segundos cada uno",
-      "img": "dist/assets/quote/video-corp.jpg",
+      "desc": "Producción completa con cámara, lentes, iluminación y audio profesional. Para proyectos corporativos o que necesitan más seriedad.",
+      "spec": "duración y estilo según el proyecto",
+      "img": "dist/assets/video/corporativo/xplori.jpg",
       "price": 50,
       "sessionPerClip": 0.5,
       "quantities": [
@@ -725,6 +786,9 @@ window.FERAX_PRICING = {
       "desc": "Animación cuadro por cuadro: el producto se mueve, se arma o aparece solo. Ideal para lanzamientos y redes.",
       "spec": "animación cuadro por cuadro, hasta 15 segundos cada uno",
       "img": "dist/assets/quote/video-stop.jpg",
+      "notFor": [
+        "eventos"
+      ],
       "price": 50,
       "sessionPerClip": 1,
       "quantities": [
@@ -803,20 +867,26 @@ window.FERAX_PRICING = {
       "label": "Vamos a tu local o espacio",
       "desc": "San Salvador y alrededores",
       "hours": 45,
-      "default": true
+      "default": true,
+      "eventLabel": "En San Salvador o alrededores",
+      "eventDesc": "Vamos al lugar del evento"
     },
     {
       "id": "otro-depto",
       "label": "Vamos fuera de San Salvador",
       "desc": "Otros municipios o departamentos, hasta ~1 hora de viaje",
-      "hours": 105
+      "hours": 105,
+      "eventLabel": "Fuera de San Salvador",
+      "eventDesc": "Otros municipios o departamentos, hasta ~1 hora de viaje"
     },
     {
       "id": "lejos",
       "label": "Lejos o varias locaciones",
       "desc": "Lo revisamos y confirmamos",
       "hours": 180,
-      "review": true
+      "review": true,
+      "eventLabel": "En varios lugares o muy lejos",
+      "eventDesc": "Por ejemplo, ceremonia y recepción en lugares distintos"
     },
     {
       "id": "estudio",
@@ -859,14 +929,28 @@ window.FERAX_PRICING = {
       "id": "lugar",
       "label": "Fotos del lugar y contenido complementario",
       "desc": "Ambiente, fachada, equipo y detalles para acompañar las fotos principales",
-      "hours": 30
+      "hours": 30,
+      "notFor": [
+        "eventos"
+      ]
+    },
+    {
+      "id": "todas",
+      "label": "Todas las fotos que se tomaron",
+      "desc": "Además de la selección editada, te entregamos todas las fotos de la cobertura con corrección básica de color (sin retoque detallado)",
+      "hours": 30,
+      "only": [
+        "eventos"
+      ]
     },
     {
       "id": "modelos",
       "label": "Modelos o talento",
-      "desc": "Casting y coordinación. Honorarios de $50 a $100 por jornada, según el perfil",
+      "desc": "Casting y coordinación. Honorarios de $50 a $100 por jornada cada uno, según el perfil",
       "price": 50,
-      "priceNote": "de $50 a $100 por jornada, según el perfil",
+      "priceNote": "de $50 a $100 por jornada cada uno, según el perfil",
+      "perUnit": true,
+      "unitLabel": "modelos",
       "hours": 0
     }
   ],

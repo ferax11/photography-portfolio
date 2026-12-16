@@ -66,6 +66,9 @@ async function api(req, res, url) {
     }
     if (write && url.pathname === "/__api/action") {
       const body = JSON.parse((await readBody(req, 1024 * 1024)).toString("utf8") || "{}");
+      // Acceso al panel desde la web (panel.html cifrado): solo desde esta computadora.
+      if (body.type === "panelPrepare") { try { return json(res, 200, { ok: true, ...require("./build-panel.js").prepare(body) }); } catch (e) { return json(res, 400, { ok: false, error: e.message }); } }
+      if (body.type === "panelBuild") { try { delete require.cache[require.resolve("./build-panel.js")]; return json(res, 200, { ok: true, ...require("./build-panel.js").buildNow() }); } catch (e) { return json(res, 400, { ok: false, error: e.message }); } }
       return json(res, 200, { ok: true, state: media.act(body.type, body) });
     }
     return json(res, 404, { ok: false, error: "No existe" });
@@ -80,6 +83,7 @@ http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname.startsWith("/__api/")) return api(req, res, url);
   let p = decodeURIComponent(url.pathname);
+  if (p.split("/").some((seg) => seg.startsWith("."))) { res.writeHead(404); return res.end("No encontrado"); } // nunca sirve archivos ocultos (.panel-key.json)
   if (p.endsWith("/")) p += "index.html";
   const file = path.normalize(path.join(root, p));
   if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }

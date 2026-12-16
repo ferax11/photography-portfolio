@@ -96,10 +96,6 @@
 .vq { animation: fadeUp 0.45s var(--q-ease) both; }
 .vq p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.88rem; font-weight: 600; }
 .card .ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.vhow { padding: 0.2rem 0.3rem 0; color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
-.vhow p { margin: 0 0 0.45rem; }
-.vhow .vhow-t { margin-bottom: 0.3rem; color: var(--ink); font-size: 0.88rem; font-weight: 600; }
-.vhow a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .card .ph video { display: none; } }
 
 .opt { position: relative; display: block; min-width: 0; }
@@ -218,7 +214,7 @@
 .q-nav {
   position: sticky; bottom: 0; z-index: 3;
   display: flex; align-items: center; justify-content: space-between; gap: 0.8rem;
-  padding: 1rem 0 1.2rem;
+  padding: 0.55rem 0 0.65rem;
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -445,3 +441,216 @@
 .maps-tools small { flex-basis: 100%; color: var(--muted); font-size: 0.84rem; }
 .maps-link { color: var(--ink); font-size: 0.92rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .paper-for em a { color: inherit; }
+
+/* ===================================================================
+   Cotizador v4 (dic 2026): más fotos de ejemplo, galería grande,
+   tarjetas de estilo y video, teléfono con código, píldora deslizante.
+   =================================================================== */
+
+/* ---- Servicios: fotos que se turnan + botón "N fotos" ---- */
+.svc-item, .style-item, .vitem { position: relative; min-width: 0; }
+.ph-slides img { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease, transform 0.9s var(--q-ease); }
+.ph-slides img.on { opacity: 1; }
+.ph-more {
+  position: absolute; top: 0.7rem; left: 0.7rem; z-index: 3;
+  display: inline-flex; align-items: center; gap: 0.38rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.6rem; border: 0; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55); color: #fff;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font: inherit; font-size: 0.8rem; font-weight: 600; letter-spacing: -0.005em; cursor: pointer;
+  transition: background 0.25s, transform 0.3s var(--q-ease);
+}
+.ph-more:hover { background: rgba(0, 0, 0, 0.78); }
+.ph-more:active { transform: scale(0.97); }
+.ph-more:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ph-more svg { width: 0.95rem; height: 0.95rem; flex: none; }
+.ph-more svg rect { fill: none; stroke: currentColor; stroke-width: 2; }
+.ph-more svg path { fill: currentColor; }
+.stage.enter .quote-body:not(.no-anim) .ph-more { animation: fadeUp 0.7s var(--q-ease) both; animation-delay: calc(var(--i, 0) * 45ms + 180ms); }
+
+/* ---- Estilos (e-commerce, still life, lifestyle): tarjetas grandes con 3 fotos ---- */
+.style-list { display: grid; gap: 1.1rem; }
+.qgroup > .style-list { margin-top: 0.9rem; }
+.card--style { display: grid; }
+.st-media { position: relative; display: grid; gap: 3px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--q-tile-hover); }
+.st-media.n3 { grid-template-columns: 1.55fr 1fr; grid-template-rows: 1fr 1fr; }
+.st-media.n3 img:first-child { grid-row: span 2; }
+.st-media.n2 { grid-template-columns: 1fr 1fr; }
+.card .st-media img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+@media (hover: hover) { .opt:hover .st-media img, .opt:hover .v-media img { transform: none; } }
+.st-tx { display: grid; gap: 0.6rem; align-content: start; padding: 1.15rem 1.3rem 1.3rem; }
+.st-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.card .st-head strong { font-size: 1.2rem; letter-spacing: -0.02em; }
+.st-head em { padding: 0.22rem 0.6rem; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: 0.74rem; font-style: normal; font-weight: 600; }
+.st-row { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 0.8rem; color: var(--body-copy); font-size: 0.94rem; line-height: 1.5; }
+.st-row b { color: var(--ink); font-weight: 600; }
+.st-row--one { grid-template-columns: minmax(0, 1fr); }
+.st-note { margin-top: 0.15rem; padding-top: 0.65rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+
+/* ---- Eventos: corporativo / social y horas con fotos incluidas ---- */
+.tiles--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qgroup > .tiles--2 { margin-top: 0.9rem; }
+.chips--sub { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); animation: fadeUp 0.45s var(--q-ease) both; }
+
+/* ---- Video: "Solo fotografía" arriba, línea fina y tarjetas grandes ---- */
+.vwrap { display: grid; gap: 1rem; }
+.opt--solo .solo-btn { align-items: center; padding: 1.1rem 1.3rem; }
+.vsep { display: flex; align-items: center; gap: 0.9rem; margin: 0.4rem 0 0.1rem; color: var(--muted); font-size: 0.86rem; font-weight: 500; }
+.vsep::before, .vsep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.vlist { display: grid; gap: 1.1rem; }
+.vitem { display: grid; gap: 0.8rem; }
+/* Videos verticales (reels, stop motion): video 9:16 a un lado. Horizontales (profesional): 16:9 arriba, ancho completo. */
+.card--video { display: grid; grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr); }
+.v-media { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: var(--q-tile-hover); }
+.vitem--h .card--video { grid-template-columns: minmax(0, 1fr); }
+.vitem--h .v-media { aspect-ratio: 16 / 9; }
+.card--video .st-tx { align-content: center; gap: 0.85rem; padding: 1.4rem 1.5rem; }
+.st-rows { display: grid; gap: 0.85rem; }
+.vitem--h .st-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+.st-row--stack { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+.v-media img, .v-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.vitem .vq { padding: 0 0.2rem; }
+@media (prefers-reduced-motion: reduce) { .v-media video { display: none; } }
+
+/* ---- Datos: teléfono con código de país ---- */
+.tel-group { display: flex; gap: 0.5rem; }
+.tel-group input { flex: 1; min-width: 0; }
+.tel-cc select {
+  height: 100%; min-height: 3.2rem; padding: 0 2rem 0 0.85rem;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%2370706c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0.6rem center / 1rem no-repeat;
+  color: var(--ink); font: inherit; font-size: 1rem; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.tel-cc select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent); }
+.qfield .req { font-weight: inherit; }
+
+/* ---- Datos: redes o web (que no se confunda con el correo) ---- */
+.pre-input { position: relative; }
+.pre-input svg { position: absolute; left: 0.95rem; top: 50%; width: 1.15rem; height: 1.15rem; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 1.8; pointer-events: none; }
+.pre-input svg circle:last-child { fill: var(--muted); stroke: none; }
+.qfield .pre-input input { padding-left: 2.75rem; }
+.social-field.is-off .pre-input { opacity: 0.45; }
+.qfield .f-hint { color: var(--muted); font-size: 0.84rem; font-weight: 400; line-height: 1.4; }
+.qfield .f-warn { color: var(--q-red); font-size: inherit; font-weight: 500; }
+.linkish { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.check-line { position: relative; display: inline-flex; align-items: center; gap: 0.65rem; width: fit-content; margin-top: 0.4rem; cursor: pointer; }
+.check-line input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.qfield .check-line .box { position: relative; flex: none; width: 1.2rem; height: 1.2rem; border: 1.5px solid var(--muted); border-radius: 6px; transition: background 0.25s, border-color 0.25s; }
+.check-line .box::after {
+  content: ""; position: absolute; inset: 0; background: var(--bg); transform: scale(0); transition: transform 0.25s var(--q-ease);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+.check-line input:checked + .box { background: var(--ink); border-color: var(--ink); }
+.check-line input:checked + .box::after { transform: scale(1); }
+.check-line input:focus-visible + .box { outline: 2px solid var(--ink); outline-offset: 3px; }
+.qfield .check-line span:last-child { color: var(--ink); font-size: 0.93rem; }
+
+/* ---- Píldora deslizante (WhatsApp / Correo / Ambos) ---- */
+.seg {
+  position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: 100%; max-width: 27rem; margin-top: 0.9rem; padding: 4px;
+  border-radius: 999px; background: var(--q-tile);
+}
+.seg-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n));
+  border-radius: 999px; background: var(--ink);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  transform: translateX(calc(var(--x, 0) * 100%));
+  transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+.seg-opt { position: relative; z-index: 1; display: block; cursor: pointer; }
+.seg-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg-opt span { display: block; padding: 0.75rem 0.6rem; border-radius: 999px; color: var(--ink); font-size: 0.96rem; font-weight: 500; text-align: center; transition: color 0.35s var(--q-ease); }
+.seg-opt input:checked + span { color: var(--bg); }
+.seg-opt input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---- Extras: cantidad de modelos y qué perfil buscan ---- */
+.x-more { display: grid; gap: 0; padding: 0 0.2rem 0.4rem 2.35rem; animation: fadeUp 0.45s var(--q-ease) both; }
+.x-more .qfield { margin-top: 0.7rem; }
+.qfield--first { margin-top: 0; }
+
+/* ---- Quiero continuar: elegir por dónde lo contactamos ---- */
+.go-on .seg { margin-top: 0.4rem; }
+.cont-dest { color: var(--ink) !important; font-size: 0.96rem !important; }
+.cont-mail { width: min(100%, 22rem); margin-top: 0.2rem; text-align: left; }
+.cont-mail[hidden] { display: none; }
+.go-on .q-error { min-height: 0; margin: 0; }
+.go-on .q-error:empty { display: none; }
+.go-on-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.q-btn.is-done .tick { position: static; opacity: 1; transform: none; background: none; color: inherit; }
+
+/* ---- Galería grande ---- */
+html.qlb-open { overflow: hidden; }
+.qlb {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: clamp(0rem, 2.5vw, 2rem);
+  background: rgba(8, 8, 8, 0.93); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.qlb.in { opacity: 1; }
+.qlb-box {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 0.8rem;
+  width: min(100%, 70rem); height: min(100%, 54rem); color: #fff;
+  transform: scale(0.985); transition: transform 0.35s var(--q-ease, ease);
+}
+.qlb.in .qlb-box { transform: none; }
+.qlb-top { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.5rem 0; }
+.qlb-top strong { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.015em; }
+.qlb-count { color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; }
+.qlb-x { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-left: auto; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; cursor: pointer; transition: background 0.2s; }
+.qlb-x:hover { background: rgba(255, 255, 255, 0.22); }
+.qlb-x svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.qlb-stage { position: relative; min-height: 0; }
+.qlb-media { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.qlb-media img, .qlb-media video { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 14px; object-fit: contain; transition: opacity 0.3s ease; }
+.qlb-media .is-loading { opacity: 0; }
+.qlb-nav { position: absolute; top: 50%; z-index: 1; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.42); color: #fff; cursor: pointer; transform: translateY(-50%); transition: background 0.2s; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.qlb-nav:hover { background: rgba(0, 0, 0, 0.65); }
+.qlb-nav svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.qlb-nav.prev { left: 0.6rem; }
+.qlb-nav.next { right: 0.6rem; }
+.qlb-thumbs { display: flex; justify-content: safe center; gap: 0.5rem; overflow-x: auto; padding: 0.25rem 0.5rem 0.4rem; scrollbar-width: none; }
+.qlb-thumbs::-webkit-scrollbar { display: none; }
+.qlb-thumbs button { position: relative; flex: none; width: 4.3rem; height: 4.3rem; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #222; opacity: 0.45; cursor: pointer; transition: opacity 0.2s, box-shadow 0.2s; }
+.qlb-thumbs button:hover { opacity: 0.8; }
+.qlb-thumbs button.on { opacity: 1; box-shadow: 0 0 0 2px #fff; }
+.qlb-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.qlb-thumbs i { position: absolute; inset: 0; display: grid; place-items: center; }
+.qlb-thumbs i svg { width: 1.2rem; height: 1.2rem; fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6)); }
+.qlb button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.qlb-foot { display: flex; justify-content: center; padding-bottom: 0.8rem; }
+.qlb-foot .q-btn.primary { background: #fff; color: #111; font-family: inherit; }
+.qlb-foot .q-btn.primary .tick { color: #111; }
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .ph-more { top: 0.5rem; left: 0.5rem; padding: 0.32rem 0.6rem 0.32rem 0.5rem; font-size: 0.74rem; }
+  .st-media { aspect-ratio: 4 / 3; }
+  .st-tx { padding: 1rem 1.05rem 1.1rem; }
+  .st-row { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; font-size: 0.9rem; }
+  .tiles--2 { grid-template-columns: minmax(0, 1fr); }
+  .card--video { grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); }
+  .card--video .st-tx { padding: 1rem 1rem 1.05rem; gap: 0.6rem; }
+  .vitem--h .st-rows { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+  .card--video .st-row { font-size: 0.88rem; }
+  .seg-opt span { padding: 0.72rem 0.3rem; font-size: 0.92rem; }
+  .x-more { padding-left: 0.2rem; }
+  .qlb { padding: 0; }
+  .qlb-box { height: 100%; gap: 0.6rem; }
+  .qlb-media img, .qlb-media video { border-radius: 0; }
+  .qlb-nav { width: 2.5rem; height: 2.5rem; }
+  .qlb-thumbs button { width: 3.5rem; height: 3.5rem; }
+}
+
+/* Barra de abajo más compacta (Atrás / Continuar) */
+.q-nav .q-btn { min-height: 2.6rem; padding: 0.55rem 1.3rem; font-size: 0.95rem; }
+.q-nav .q-btn.ghost { background: transparent; }
+.q-nav .q-btn.ghost:hover { background: var(--q-tile); }
+@media (max-width: 640px) {
+  .q-nav { padding: 0.45rem 0 calc(0.5rem + env(safe-area-inset-bottom)); }
+  .q-nav .q-btn { min-height: 2.45rem; padding: 0.5rem 1.1rem; }
+}

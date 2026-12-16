@@ -32,3 +32,27 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Botón principal para ir al cotizador (inicio y contacto): lleno, que se vea a la primera. */
+.quote-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  background: var(--accent-blood);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--accent-blood) 80%, transparent);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.quote-button::after { content: "→"; font-size: 1rem; transition: transform 0.2s ease; }
+.quote-button:hover { background: var(--accent-blood-hover); transform: translateY(-1px); color: #fff; }
+.quote-button:hover::after { transform: translateX(3px); }
+.quote-button:focus-visible { outline: 2px solid var(--accent-blood); outline-offset: 3px; }
+.hero-actions .quote-button { min-height: 2.75rem; padding: 0.72rem 1.3rem; font-size: 0.78rem; }

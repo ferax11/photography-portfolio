@@ -66,7 +66,7 @@
     (a.video || []).forEach((v) => {
       const vt = find(cfg.videoTypes, v.id);
       const vq = vt && videoQuantityOf(vt, v);
-      if (vt && vq) vids.push({ vt, vq });
+      if (vt && vq) vids.push({ vt, vq, cam: Boolean(v.cam) });
     });
 
     const empty = {
@@ -120,27 +120,34 @@
       photos += p.photos;
       if (p.styling) {
         p.stylingHours = (p.svc.stylingBase || 0) + (p.svc.stylingPerUnit || 0) * units;
-        rows.push({
+        const row = {
           group: "prod",
           label: (p.svc.stylingLabel || "Estilismo") + " · " + p.svc.label,
           detail: "Preparación y montaje de cada pieza",
           hours: p.stylingHours,
-        });
+        };
+        // Mínimo en dólares (ej. food styling desde $200): si el tiempo calculado cuesta menos, se cobra el mínimo.
+        const minD = Number(p.svc.stylingMin) || 0;
+        if (minD > 0 && p.stylingHours * rate < minD) { delete row.hours; row.dollars = minD; row.detail += " · desde " + money(minD); }
+        rows.push(row);
       }
     });
 
     const dollars = cfg.mode === "dollars";
     let onSetVideo = 0;
     vids.forEach((v) => {
-      const row = { group: "video", label: "Video · " + v.vt.label, detail: v.vq.label + (v.vt.spec ? " · " + v.vt.spec : "") };
+      const cam = v.cam && isNum(v.vt.camPrice); // contenido grabado con cámara profesional
+      const row = { group: "video", label: "Video · " + v.vt.label + (cam ? " (con cámara)" : ""), detail: v.vq.label + (v.vt.spec ? " · " + v.vt.spec : "") };
       if (isNum(v.vt.price)) {
-        row.dollars = v.vt.price * v.vq.n; // precio fijo por video
-        row.detail += " · " + money(v.vt.price) + " c/u";
+        const each = cam ? v.vt.camPrice : v.vt.price;
+        row.dollars = each * v.vq.n; // precio fijo por video
+        row.detail += " · " + money(each) + " c/u";
       } else {
         row.hours = (v.vt.baseHours || 0) + (v.vt.perClipHours || 0) * v.vq.n;
       }
       // Tiempo en la sesión (informativo): por video si está definido; si no, ~30% del trabajo ocurre en set.
-      onSetVideo += typeof v.vt.sessionPerClip === "number" ? v.vt.sessionPerClip * v.vq.n
+      onSetVideo += cam && typeof v.vt.camSession === "number" ? v.vt.camSession * v.vq.n
+        : typeof v.vt.sessionPerClip === "number" ? v.vt.sessionPerClip * v.vq.n
         : dollars ? (v.vq.sessionH || 0) : (row.hours || 0) * 0.3;
       rows.push(row);
     });
@@ -168,9 +175,12 @@
       hours: maxOf((p) => p.svc.deliveryHours, full),
     });
 
-    extras.forEach((x) => rows.push(isNum(x.price)
-      ? { group: "extra", label: x.label, detail: x.priceNote || x.desc || "", dollars: x.price }
-      : { group: "extra", label: x.label, detail: x.desc || "", hours: x.hours || 0 }));
+    extras.forEach((x) => {
+      const n = extraCount(x, a);
+      rows.push(isNum(x.price)
+        ? { group: "extra", label: x.label + (x.perUnit ? " · " + n + " " + (n === 1 ? String(x.unitLabel || "").replace(/s\b/, "") : x.unitLabel || "") : ""), detail: x.priceNote || x.desc || "", dollars: x.price * n }
+        : { group: "extra", label: x.label, detail: x.desc || "", hours: (x.hours || 0) * n });
+    });
 
     const lines = [];
     let hours = 0;
@@ -258,7 +268,7 @@
         styling: p.styling, stylingLabel: p.svc.stylingLabel || "", session: p.session,
       })),
       videoSession: onSetVideo,
-      videos: vids.map((v) => ({ id: v.vt.id, label: v.vt.label, qty: v.vq.label, n: v.vq.n, spec: v.vt.spec || "" })),
+      videos: vids.map((v) => ({ id: v.vt.id, label: v.vt.label + (v.cam && isNum(v.vt.camPrice) ? " (con cámara)" : ""), qty: v.vq.label, n: v.vq.n, spec: v.vt.spec || "" })),
       sessionHours,
       lines,
       photos,
@@ -278,6 +288,13 @@
       delivery: urg && urg.days ? urg.days : "",
       effectiveRate: hours > 0 ? subtotal / hours : 0,
     };
+  }
+
+  // Cuántas unidades de un extra (ej. 2 modelos). Solo los extras "perUnit" usan la cantidad.
+  function extraCount(x, a) {
+    if (!x || !x.perUnit) return 1;
+    const n = Math.round(Number(((a && a.extraQty) || {})[x.id]));
+    return n >= 1 ? Math.min(n, 50) : 1;
   }
 
   // Resume las respuestas en texto legible (resultado en pantalla, WhatsApp, correo).
@@ -345,7 +362,7 @@
     }).filter(Boolean);
     const videos = (a.video || []).map((v) => {
       const vt = find(cfg.videoTypes, v.id); const vq = vt && videoQuantityOf(vt, v);
-      return vt && vq ? { label: vt.label, qty: vq.label, spec: vt.spec || "" } : null;
+      return vt && vq ? { label: vt.label + (v.cam && vt.camPrice > 0 ? " (con cámara)" : ""), qty: vq.label, spec: vt.spec || "" } : null;
     }).filter(Boolean);
     const usageIds = (a.usages && a.usages.length ? a.usages : a.usage ? [a.usage] : []);
     const pick = (list, id) => (pickOr(list, id) || {}).label || "";
@@ -358,7 +375,12 @@
       usages: usageIds.map((id) => (find(cfg.usages, id) || {}).label).filter(Boolean),
       location: pick(cfg.locations, a.location),
       urgency: pick(cfg.urgencies, a.urgency),
-      extras: (a.extras || []).map((id) => (find(cfg.extras, id) || {}).label).filter(Boolean),
+      extras: (a.extras || []).map((id) => {
+        const x = find(cfg.extras, id);
+        if (!x) return "";
+        const n = extraCount(x, a);
+        return x.perUnit ? `${x.label} (${n} ${n === 1 ? String(x.unitLabel || "").replace(/s\b/, "") : x.unitLabel || ""})` : x.label;
+      }).filter(Boolean),
     };
   }
 
@@ -412,7 +434,7 @@
   }
 
   return {
-    HOUR_FIELDS, calculate, describe, compileForPublic, money, roundTo, find, tieredTotal, videoQuantityOf,
+    HOUR_FIELDS, calculate, describe, compileForPublic, money, roundTo, find, tieredTotal, videoQuantityOf, extraCount,
     encodeQuote, decodeQuote, extractTokens,
   };
 });

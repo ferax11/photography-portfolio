@@ -110,7 +110,7 @@ const categoryDetails = {
     title: "Detalle, color y precisión para marcas.",
     text: "Fotos de producto para presentar piezas con limpieza visual: catálogos, campañas, lanzamientos, redes sociales y contenido comercial con una estética cuidada.",
     image: "dist/assets/portfolio/producto/Varias/DSC05100-Mejorado-NR 2.jpg",
-    meta: "Producto variado / ONE / Flores",
+    meta: "Producto variado / ONE / Brilla Gifts / Flores",
   },
   Ecommerce: {
     label: "E-commerce",
@@ -390,6 +390,9 @@ function getFilteredItems() {
   if (activeCategory === "Todo") {
     return filtered.sort((a, b) => a.sortKey - b.sortKey);
   }
+  // Si en el panel se eligió un orden para esta categoría, se respeta tal cual.
+  const ordered = (window.FERAX_MEDIA && window.FERAX_MEDIA.ordered) || {};
+  if (ordered[activeCategory]) return filtered;
   if (!mixedItemsByCategory.has(activeCategory)) {
     mixedItemsByCategory.set(activeCategory, mixItemsByProject(filtered));
   }
@@ -421,7 +424,7 @@ function scrollToGallery() {
   window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
 }
 
-function refreshPortfolioView({ shouldScroll = false, updateIntro = false, preserveViewport = false, animated = true } = {}) {
+function refreshPortfolioView({ shouldScroll = false, updateIntro = false, preserveViewport = false, animated = true, smooth = false } = {}) {
   const anchor = preserveViewport ? document.querySelector(".portfolio-section") : null;
   const anchorTop = anchor?.getBoundingClientRect().top;
   const transitionId = ++portfolioTransitionId;
@@ -452,7 +455,7 @@ function refreshPortfolioView({ shouldScroll = false, updateIntro = false, prese
 
     if (anchor && typeof anchorTop === "number" && !shouldScroll) {
       const nextTop = anchor.getBoundingClientRect().top;
-      window.scrollTo(0, window.scrollY + nextTop - anchorTop);
+      window.scrollTo({ top: window.scrollY + nextTop - anchorTop, behavior: "instant" });
     }
 
     if (shouldScroll) window.setTimeout(scrollToGallery, 80);
@@ -463,7 +466,81 @@ function refreshPortfolioView({ shouldScroll = false, updateIntro = false, prese
     return;
   }
 
+  // Cambio de categoría: todo se desvanece, se reemplaza y vuelve a aparecer. Las alturas cambian con animación
+  // (la de arriba y la de la galería), así la página nunca da un salto.
+  if (smooth && grid && !reduceMotionPref()) {
+    smoothSwap({ transitionId, updateIntro });
+    return;
+  }
+
   applyUpdate();
+}
+
+function smoothSwap({ transitionId, updateIntro }) {
+  const alive = () => transitionId === portfolioTransitionId;
+  const header = document.querySelector(".site-header");
+  const headerH = header && !header.classList.contains("is-hidden") ? header.offsetHeight : 0;
+  const introRect = portfolioIntro?.getBoundingClientRect();
+  // Si la parte de arriba ya no se ve, se puede ajustar sin que se note; si se ve, se anima.
+  const introVisible = Boolean(updateIntro && introRect && introRect.bottom > headerH + 8);
+  const oldIntroH = portfolioIntro?.offsetHeight || 0;
+  const filtersTop0 = filters?.getBoundingClientRect().top || 0;
+  const lockedH = grid.offsetHeight;
+
+  grid.classList.remove("is-entering");
+  grid.style.transition = "";
+  grid.style.minHeight = `${lockedH}px`;
+  grid.classList.add("is-leaving");
+  if (introVisible) portfolioIntro.classList.add("is-leaving");
+
+  window.setTimeout(() => {
+    if (!alive()) return;
+    if (updateIntro) renderPortfolioIntro();
+    renderPortfolio({ animateItems: true });
+
+    if (portfolioIntro && updateIntro) {
+      portfolioIntro.style.height = "";
+      const newIntroH = portfolioIntro.offsetHeight;
+      if (introVisible && newIntroH !== oldIntroH) {
+        portfolioIntro.style.height = `${oldIntroH}px`;
+        portfolioIntro.offsetHeight;
+        portfolioIntro.style.height = `${newIntroH}px`;
+        window.setTimeout(() => { if (alive()) portfolioIntro.style.height = ""; }, 520);
+      } else if (!introVisible && filters) {
+        // La parte de arriba está fuera de pantalla: se compensa el scroll para que los botones no se muevan.
+        window.scrollTo({ top: window.scrollY + filters.getBoundingClientRect().top - filtersTop0, behavior: "instant" });
+      }
+    }
+
+    window.setTimeout(() => {
+      if (!alive()) return;
+      grid.classList.remove("is-leaving");
+      portfolioIntro?.classList.remove("is-leaving");
+      grid.classList.add("is-entering");
+    }, 20);
+
+    // La galería pasa de su alto anterior al nuevo con animación (por ejemplo, de 24 fotos a 12).
+    window.setTimeout(() => {
+      if (!alive()) return;
+      grid.classList.remove("is-entering");
+      grid.style.minHeight = "";
+      const naturalH = grid.offsetHeight;
+      if (naturalH >= lockedH - 2) return;
+      grid.style.minHeight = `${lockedH}px`;
+      grid.offsetHeight;
+      grid.style.transition = "min-height 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, transform 0.28s ease";
+      grid.style.minHeight = `${naturalH}px`;
+      window.setTimeout(() => {
+        if (!alive()) return;
+        grid.style.transition = "";
+        grid.style.minHeight = "";
+      }, 560);
+    }, 750);
+  }, 260);
+}
+
+function reduceMotionPref() {
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function setActiveCategory(category, options = {}) {
@@ -721,17 +798,34 @@ function setupImageSizeControl() {
   });
 }
 
+// Un color sobrio por categoría (tonos apagados, sin azul).
+const CATEGORY_COLORS = {
+  Todo: "#1d1d1f",
+  Gastronomica: "#a0583f",
+  Bebidas: "#7d5a2f",
+  Producto: "#56604f",
+  Ecommerce: "#5e5a55",
+  Retrato: "#7a4f5f",
+  MiradaPersonal: "#6b6a3f",
+  Inmobiliaria: "#8a6d52",
+  StopMotion: "#9a6a2a",
+  Video: "#6a3434",
+};
+function categoryColor(category) {
+  return CATEGORY_COLORS[category] || "#4a4a48";
+}
+
 function renderFilters() {
   if (!filters) return;
 
   filters.innerHTML = categories
-    .map((category) => `<button class="filter-button" type="button" data-category="${category}" aria-pressed="false">${categoryLabel(category)}</button>`)
+    .map((category) => `<button class="filter-button" type="button" data-category="${category}" style="--cat:${categoryColor(category)}" aria-pressed="false">${categoryLabel(category)}</button>`)
     .join("");
 
   filters.addEventListener("click", (event) => {
     const button = event.target.closest("[data-category]");
     if (!button) return;
-    setActiveCategory(button.dataset.category, { updateIntro: true, preserveViewport: true, animated: false });
+    setActiveCategory(button.dataset.category, { updateIntro: true, preserveViewport: true, animated: false, smooth: true });
   });
 
   syncFilterState();
@@ -855,13 +949,19 @@ function renderCategoryList() {
     .join("");
 }
 
+// Versión liviana de una foto (dist/thumbs.js), si existe: "s" para mostrar, "l" para ampliar.
+function thumbOf(image, size) {
+  const t = (window.FERAX_THUMBS || {})[image];
+  return (t && t[size]) || optimizedPath(image);
+}
+
 function renderAboutGallery() {
   if (!aboutGallery) return;
 
   aboutGallery.innerHTML = aboutImages
     .map((image, index) => `
-      <a href="${image}" data-fancybox="about" data-caption="Sobre mí ${index + 1}">
-        <img src="${optimizedPath(image)}" alt="Fernando Alfaro trabajando ${index + 1}" loading="lazy" decoding="async" />
+      <a href="${thumbOf(image, "l")}" data-fancybox="about" data-caption="Sobre mí ${index + 1}">
+        <img src="${thumbOf(image, "s")}" alt="Fernando Alfaro trabajando ${index + 1}" loading="lazy" decoding="async" />
       </a>
     `)
     .join("");
@@ -870,6 +970,28 @@ function renderAboutGallery() {
     Fancybox.bind("[data-fancybox='about']", {});
     Fancybox.bind("[data-fancybox='en-accion']", {});
   }
+}
+
+function setupAutoHideHeader() {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+  let lastY = window.scrollY;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY;
+    const menuOpen = mainMenu?.classList.contains("open");
+    const lightboxOpen = document.documentElement.classList.contains("qlb-open") || document.body.classList.contains("fancybox-active");
+    if (menuOpen || y < header.offsetHeight + 20) header.classList.remove("is-hidden");
+    else if (!lightboxOpen && y > lastY + 6) header.classList.add("is-hidden");
+    else if (y < lastY - 6) header.classList.remove("is-hidden");
+    if (Math.abs(y - lastY) > 6) lastY = y;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  // Si el teclado lleva el foco a la barra, se muestra.
+  header.addEventListener("focusin", () => header.classList.remove("is-hidden"));
 }
 
 function setupMenu() {
@@ -972,5 +1094,6 @@ setupMasonryResize();
 setupPortfolioIntroLinks();
 setupCategoryLinks();
 setupMenu();
+setupAutoHideHeader();
 setupContactLinks();
 setupServiceSliders();

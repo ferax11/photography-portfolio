@@ -124,6 +124,7 @@ function getState() {
     }])),
     cover_todo: (media.covers || {}).Todo || "",
     hero: media.hero || "",
+    ordered: media.ordered || {},
     aboutSlider: media.aboutSlider || [],
     radius: media.radius == null ? 22 : media.radius,
     layout: categoryLayout(data),
@@ -234,6 +235,17 @@ const actions = {
     if (!Array.isArray(paths) || paths.length > 12) fail("Máximo 12 fotos en el slider del inicio");
     paths.forEach(resolvePhoto);
     save(withBoth((d, m) => { needCat(d, category); m.home[category] = paths; }));
+  },
+  // Orden de las fotos de una categoría. Con orden propio, el sitio las muestra así en vez de mezclarlas.
+  setOrder({ category, paths, fixed }) {
+    save(withBoth((d, m) => {
+      needCat(d, category);
+      if (fixed === false) { if (m.ordered) delete m.ordered[category]; return; }
+      const cur = d.categoryFolders[category];
+      if (!Array.isArray(paths) || paths.length !== cur.length || new Set(paths).size !== paths.length || paths.some((x) => !cur.includes(x))) fail("El orden no coincide con las fotos de la categoría");
+      d.categoryFolders[category] = paths;
+      m.ordered = { ...(m.ordered || {}), [category]: true };
+    }), true);
   },
   addToCategory({ category, path: rel }) {
     resolvePhoto(rel);

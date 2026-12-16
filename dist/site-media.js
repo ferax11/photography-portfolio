@@ -88,11 +88,6 @@ window.FERAX_MEDIA = {
       "light": false
     },
     {
-      "name": "Munch",
-      "logo": "",
-      "light": false
-    },
-    {
       "name": "Brilla Gifts",
       "logo": "dist/assets/portfolio/sobre-mi/marcas/brilla-gifts.png",
       "light": false
