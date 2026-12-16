@@ -272,31 +272,8 @@ function socialIcon(name) {
 
 function renderStyleGuide() {
   if (!styleGuide) return;
-  if (!STYLE_GUIDE_ON.includes(activeCategory)) {
-    styleGuide.hidden = true;
-    styleGuide.innerHTML = "";
-    return;
-  }
-  styleGuide.hidden = false;
-  styleGuide.innerHTML = `
-    <div class="style-guide-head">
-      <p class="small-label">Fotografía de producto</p>
-      <h2>¿E-commerce, lifestyle o still?</h2>
-      <p>Son tres formas de fotografiar un producto. Cada una sirve para algo distinto; aquí ves la diferencia con un ejemplo real.</p>
-    </div>
-    <div class="style-guide-grid">
-      ${STYLE_GUIDE.map((s) => `
-        <button type="button" class="style-card${activeCategory === s.category ? " is-active" : ""}" data-guide-category="${s.category}" aria-pressed="${activeCategory === s.category}">
-          <span class="style-card-img"><img src="${s.image}" alt="Ejemplo de fotografía ${s.name}" loading="lazy" decoding="async" /></span>
-          <span class="style-card-body">
-            <strong>${s.name}</strong>
-            <span><b>Qué es:</b> ${s.what}</span>
-            <span><b>Sirve para:</b> ${s.use}</span>
-            <em>${activeCategory === s.category ? "Viendo ejemplos" : "Ver ejemplos →"}</em>
-          </span>
-        </button>`).join("")}
-    </div>
-  `;
+  styleGuide.hidden = true;
+  styleGuide.innerHTML = "";
 }
 
 function renderPortfolioIntro() {
