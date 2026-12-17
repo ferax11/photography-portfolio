@@ -321,7 +321,7 @@ function renderPortfolioIntro() {
 
   portfolioIntro.innerHTML = `
     <figure class="portfolio-intro-image">
-      <img src="${optimizedPath(details.image)}" alt="${details.label} de Ferax Studio" decoding="async" />
+      <img src="${introImageSrc(activeCategory)}" alt="${details.label} de Ferax Studio" decoding="async" fetchpriority="high" />
     </figure>
     <div class="portfolio-intro-copy">
       <p class="small-label">${details.label}</p>
@@ -500,7 +500,11 @@ function smoothSwap({ transitionId, updateIntro }) {
   grid.classList.add("is-leaving");
   if (introVisible) portfolioIntro.classList.add("is-leaving");
 
-  window.setTimeout(() => {
+  warmCategory(activeCategory);
+  const fadeOut = new Promise((resolve) => window.setTimeout(resolve, 220));
+  const coverReady = updateIntro && activeCategory !== "Todo" ? imageReady(introImageSrc(activeCategory), 420) : Promise.resolve();
+
+  Promise.all([fadeOut, coverReady]).then(() => {
     if (!alive()) return;
     if (updateIntro) renderPortfolioIntro();
     renderPortfolio({ animateItems: true });
@@ -543,7 +547,7 @@ function smoothSwap({ transitionId, updateIntro }) {
         grid.style.minHeight = "";
       }, 560);
     }, 750);
-  }, 260);
+  });
 }
 
 function reduceMotionPref() {
@@ -585,6 +589,39 @@ function portfolioCardMarkup(item, className = "") {
       <img src="${cloudWidth(optimizedPath(item.image), 1200)}" alt="${categoryLabel(item.category)} de Ferax Studio" loading="lazy" decoding="async" />
     </a>
   `;
+}
+
+function introImageSrc(category) {
+  const details = categoryDetails[category];
+  return details && details.image ? cloudWidth(optimizedPath(details.image), 1100) : "";
+}
+
+// Fotos de una categoría en el mismo orden en que se mostrarán.
+function itemsForCategory(category) {
+  const current = activeCategory;
+  activeCategory = category;
+  try { return getFilteredItems(); } finally { activeCategory = current; }
+}
+
+// Al pasar el dedo o el ratón por un botón se descargan su portada y sus primeras fotos, así el cambio es inmediato.
+const warmedCategories = new Set();
+function warmCategory(category) {
+  if (!category || warmedCategories.has(category) || !categories.includes(category)) return;
+  warmedCategories.add(category);
+  if (category !== "Todo") preloadImage(introImageSrc(category));
+  itemsForCategory(category).slice(0, 8).forEach((item) => {
+    if (!item.video) preloadImage(cloudWidth(optimizedPath(item.image), 1200));
+  });
+}
+
+// Espera a que una foto esté lista para pintarse, pero nunca más de maxMs.
+function imageReady(src, maxMs) {
+  if (!src) return Promise.resolve();
+  const image = new Image();
+  image.decoding = "async";
+  image.src = src;
+  const ready = image.decode ? image.decode().catch(() => {}) : new Promise((resolve) => { image.onload = image.onerror = resolve; });
+  return Promise.race([ready, new Promise((resolve) => window.setTimeout(resolve, maxMs))]);
 }
 
 function preloadImage(src) {
@@ -828,6 +865,19 @@ function renderFilters() {
   filters.innerHTML = categories
     .map((category) => `<button class="filter-button" type="button" data-category="${category}" style="--cat:${categoryColor(category)}" aria-pressed="false">${categoryLabel(category)}</button>`)
     .join("");
+
+  const warmFromEvent = (event) => {
+    const button = event.target.closest && event.target.closest("[data-category]");
+    if (button) warmCategory(button.dataset.category);
+  };
+  filters.addEventListener("pointerover", warmFromEvent);
+  filters.addEventListener("focusin", warmFromEvent);
+  filters.addEventListener("touchstart", warmFromEvent, { passive: true });
+  // Con la página quieta, se adelantan las portadas de todas las categorías.
+  const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 1500));
+  window.addEventListener("load", () => idle(() => categories.forEach((category) => {
+    if (category !== "Todo") preloadImage(introImageSrc(category));
+  })), { once: true });
 
   filters.addEventListener("click", (event) => {
     const button = event.target.closest("[data-category]");

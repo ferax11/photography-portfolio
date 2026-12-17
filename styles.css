@@ -2994,3 +2994,37 @@ section {
 #portfolioGrid.is-entering .portfolio-card:nth-child(n+7) { animation-delay: 240ms; }
 /* Las fotos se ubican con transform (masonry), así que la entrada usa translate para no moverlas de su lugar. */
 @keyframes catIn { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+
+/* ---- Portafolio: portada completa en Safari (dic 2026) ----
+   Safari no respeta un alto máximo en % dentro de la caja, así que la foto se salía y se recortaba. */
+.portfolio-intro-image { height: auto; min-height: 0; }
+.portfolio-intro-image img {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(58vh, 32rem);
+  object-fit: contain;
+  -webkit-clip-path: none;
+  clip-path: none;
+  border-radius: 16px;
+}
+@media (max-width: 700px) {
+  .portfolio-intro-image { height: auto; max-height: none; }
+  .portfolio-intro-image img { max-height: min(clamp(13rem, 62vw, 20rem), 42svh); border-radius: 14px; }
+}
+
+/* ---- Portafolio: botones de categoría legibles en modo oscuro ---- */
+@media (prefers-color-scheme: dark) {
+  .filter-button[data-category="Todo"] { --cat: #f3f0ea !important; }
+  .filter-button,
+  .filter-button:hover {
+    border-color: color-mix(in srgb, var(--cat) 42%, transparent);
+    background: color-mix(in srgb, var(--cat) 16%, var(--surface));
+    color: color-mix(in srgb, var(--cat) 45%, #fff);
+  }
+  .filter-button:hover { background: color-mix(in srgb, var(--cat) 24%, var(--surface)); }
+  .filter-button.active,
+  .filter-button.active:hover { background: var(--cat); border-color: var(--cat); color: #fff; }
+  .filter-button[data-category="Todo"].active { color: #111; }
+}
